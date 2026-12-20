@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-20 23:02 WITA",
+ "updated_at": "2026-12-21 05:18 WITA",
  "dim_simpul": [
   {
    "kode_simpul": "ARO",
@@ -104,9 +104,9 @@
    "barang_bongkar_ton": 1725.0,
    "barang_muat_ton": 571.0,
    "total_barang_ton": 2296.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 296,
+   "kendaraan_naik": 282,
+   "total_kendaraan": 578,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 162,
    "total_hewan_ekor": 162
@@ -176,9 +176,9 @@
    "barang_bongkar_ton": 588.0,
    "barang_muat_ton": 312.0,
    "total_barang_ton": 900.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 222,
+   "kendaraan_naik": 231,
+   "total_kendaraan": 453,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 159,
    "total_hewan_ekor": 159
@@ -248,9 +248,9 @@
    "barang_bongkar_ton": 723.0,
    "barang_muat_ton": 225.0,
    "total_barang_ton": 948.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 514,
+   "kendaraan_naik": 255,
+   "total_kendaraan": 769,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 96,
    "total_hewan_ekor": 96
@@ -320,9 +320,9 @@
    "barang_bongkar_ton": 797.0,
    "barang_muat_ton": 271.0,
    "total_barang_ton": 1068.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 365,
+   "kendaraan_naik": 316,
+   "total_kendaraan": 681,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 446,
    "total_hewan_ekor": 446
@@ -392,9 +392,9 @@
    "barang_bongkar_ton": 960.0,
    "barang_muat_ton": 430.5,
    "total_barang_ton": 1390.5,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 291,
+   "kendaraan_naik": 285,
+   "total_kendaraan": 576,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 388,
    "total_hewan_ekor": 388
@@ -464,9 +464,9 @@
    "barang_bongkar_ton": 1125.0,
    "barang_muat_ton": 293.0,
    "total_barang_ton": 1418.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 427,
+   "kendaraan_naik": 369,
+   "total_kendaraan": 796,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 285,
    "total_hewan_ekor": 285
@@ -536,9 +536,9 @@
    "barang_bongkar_ton": 3415.6,
    "barang_muat_ton": 437.5,
    "total_barang_ton": 3853.1,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 451,
+   "kendaraan_naik": 303,
+   "total_kendaraan": 754,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 169,
    "total_hewan_ekor": 169
@@ -608,9 +608,9 @@
    "barang_bongkar_ton": 1119.0,
    "barang_muat_ton": 470.37,
    "total_barang_ton": 1589.37,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 378,
+   "kendaraan_naik": 315,
+   "total_kendaraan": 693,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 187,
    "total_hewan_ekor": 187
@@ -680,9 +680,9 @@
    "barang_bongkar_ton": 1919.0,
    "barang_muat_ton": 677.0,
    "total_barang_ton": 2596.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 136,
+   "kendaraan_naik": 122,
+   "total_kendaraan": 258,
    "hewan_bongkar_ekor": 4,
    "hewan_muat_ekor": 69,
    "total_hewan_ekor": 73
@@ -752,9 +752,9 @@
    "barang_bongkar_ton": 874.0,
    "barang_muat_ton": 652.0,
    "total_barang_ton": 1526.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 396,
+   "kendaraan_naik": 308,
+   "total_kendaraan": 704,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 81,
    "total_hewan_ekor": 81
@@ -824,9 +824,9 @@
    "barang_bongkar_ton": 1255.08,
    "barang_muat_ton": 485.0,
    "total_barang_ton": 1740.08,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 429,
+   "kendaraan_naik": 314,
+   "total_kendaraan": 743,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 37,
    "total_hewan_ekor": 37
@@ -896,9 +896,9 @@
    "barang_bongkar_ton": 875.0,
    "barang_muat_ton": 392.0,
    "total_barang_ton": 1267.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 368,
+   "kendaraan_naik": 346,
+   "total_kendaraan": 714,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 47,
    "total_hewan_ekor": 47
@@ -968,9 +968,9 @@
    "barang_bongkar_ton": 1082.0,
    "barang_muat_ton": 229.0,
    "total_barang_ton": 1311.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 259,
+   "kendaraan_naik": 137,
+   "total_kendaraan": 396,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 51,
    "total_hewan_ekor": 51
@@ -1016,9 +1016,9 @@
    "barang_bongkar_ton": 701.0,
    "barang_muat_ton": 507.0,
    "total_barang_ton": 1208.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 247,
+   "kendaraan_naik": 194,
+   "total_kendaraan": 441,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 59,
    "total_hewan_ekor": 59
@@ -1280,9 +1280,9 @@
    "barang_bongkar_ton": 860.0,
    "barang_muat_ton": 495.0,
    "total_barang_ton": 1355.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 340,
+   "kendaraan_naik": 372,
+   "total_kendaraan": 712,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 234,
    "total_hewan_ekor": 234
@@ -1400,9 +1400,9 @@
    "barang_bongkar_ton": 681.5,
    "barang_muat_ton": 539.0,
    "total_barang_ton": 1220.5,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 386,
+   "kendaraan_naik": 359,
+   "total_kendaraan": 745,
    "hewan_bongkar_ekor": 12,
    "hewan_muat_ekor": 212,
    "total_hewan_ekor": 224
@@ -1520,9 +1520,9 @@
    "barang_bongkar_ton": 984.0,
    "barang_muat_ton": 603.5,
    "total_barang_ton": 1587.5,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 409,
+   "kendaraan_naik": 261,
+   "total_kendaraan": 670,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 243,
    "total_hewan_ekor": 243
@@ -1640,9 +1640,9 @@
    "barang_bongkar_ton": 831.0,
    "barang_muat_ton": 688.0,
    "total_barang_ton": 1519.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 333,
+   "kendaraan_naik": 281,
+   "total_kendaraan": 614,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 219,
    "total_hewan_ekor": 219
@@ -1760,9 +1760,9 @@
    "barang_bongkar_ton": 942.0,
    "barang_muat_ton": 780.0,
    "total_barang_ton": 1722.0,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 285,
+   "kendaraan_naik": 265,
+   "total_kendaraan": 550,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 290,
    "total_hewan_ekor": 290
@@ -1880,9 +1880,9 @@
    "barang_bongkar_ton": 1361.0,
    "barang_muat_ton": 1088.5,
    "total_barang_ton": 2449.5,
-   "kendaraan_turun": 0,
-   "kendaraan_naik": 0,
-   "total_kendaraan": 0,
+   "kendaraan_turun": 71,
+   "kendaraan_naik": 106,
+   "total_kendaraan": 177,
    "hewan_bongkar_ekor": 0,
    "hewan_muat_ekor": 243,
    "total_hewan_ekor": 243
@@ -2178,7 +2178,119 @@
    "total_kend": 6209
   }
  ],
- "kendaraan_simopel": [
+ "kendaraan_pelabuhan": [
+  {
+   "periode": "2025-01",
+   "kode_simpul": "JMP",
+   "motor": 510,
+   "mobil": 68,
+   "truk": null,
+   "total": 578
+  },
+  {
+   "periode": "2025-02",
+   "kode_simpul": "JMP",
+   "motor": 392,
+   "mobil": 61,
+   "truk": null,
+   "total": 453
+  },
+  {
+   "periode": "2025-03",
+   "kode_simpul": "JMP",
+   "motor": 721,
+   "mobil": 48,
+   "truk": null,
+   "total": 769
+  },
+  {
+   "periode": "2025-04",
+   "kode_simpul": "JMP",
+   "motor": 633,
+   "mobil": 48,
+   "truk": null,
+   "total": 681
+  },
+  {
+   "periode": "2025-05",
+   "kode_simpul": "JMP",
+   "motor": 510,
+   "mobil": 66,
+   "truk": null,
+   "total": 576
+  },
+  {
+   "periode": "2025-06",
+   "kode_simpul": "JMP",
+   "motor": 730,
+   "mobil": 66,
+   "truk": null,
+   "total": 796
+  },
+  {
+   "periode": "2025-07",
+   "kode_simpul": "JMP",
+   "motor": 676,
+   "mobil": 78,
+   "truk": null,
+   "total": 754
+  },
+  {
+   "periode": "2025-08",
+   "kode_simpul": "JMP",
+   "motor": 630,
+   "mobil": 63,
+   "truk": null,
+   "total": 693
+  },
+  {
+   "periode": "2025-09",
+   "kode_simpul": "JMP",
+   "motor": 244,
+   "mobil": 14,
+   "truk": null,
+   "total": 258
+  },
+  {
+   "periode": "2025-10",
+   "kode_simpul": "JMP",
+   "motor": 614,
+   "mobil": 90,
+   "truk": null,
+   "total": 704
+  },
+  {
+   "periode": "2025-11",
+   "kode_simpul": "JMP",
+   "motor": 656,
+   "mobil": 87,
+   "truk": null,
+   "total": 743
+  },
+  {
+   "periode": "2025-12",
+   "kode_simpul": "JMP",
+   "motor": 634,
+   "mobil": 80,
+   "truk": null,
+   "total": 714
+  },
+  {
+   "periode": "2026-01",
+   "kode_simpul": "JMP",
+   "motor": 356,
+   "mobil": 40,
+   "truk": null,
+   "total": 396
+  },
+  {
+   "periode": "2026-02",
+   "kode_simpul": "JMP",
+   "motor": 381,
+   "mobil": 60,
+   "truk": null,
+   "total": 441
+  },
   {
    "periode": "2026-03",
    "kode_simpul": "BTG",
@@ -2237,6 +2349,14 @@
   },
   {
    "periode": "2026-05",
+   "kode_simpul": "JMP",
+   "motor": 636,
+   "mobil": 76,
+   "truk": null,
+   "total": 712
+  },
+  {
+   "periode": "2026-05",
    "kode_simpul": "PMT",
    "motor": 4369,
    "mobil": 2176,
@@ -2258,6 +2378,14 @@
    "mobil": 180,
    "truk": 38,
    "total": 615
+  },
+  {
+   "periode": "2026-06",
+   "kode_simpul": "JMP",
+   "motor": 649,
+   "mobil": 96,
+   "truk": null,
+   "total": 745
   },
   {
    "periode": "2026-06",
@@ -2285,6 +2413,14 @@
   },
   {
    "periode": "2026-07",
+   "kode_simpul": "JMP",
+   "motor": 573,
+   "mobil": 97,
+   "truk": null,
+   "total": 670
+  },
+  {
+   "periode": "2026-07",
    "kode_simpul": "PMT",
    "motor": 3268,
    "mobil": 2097,
@@ -2306,6 +2442,14 @@
    "mobil": 83,
    "truk": 25,
    "total": 284
+  },
+  {
+   "periode": "2026-08",
+   "kode_simpul": "JMP",
+   "motor": 511,
+   "mobil": 103,
+   "truk": null,
+   "total": 614
   },
   {
    "periode": "2026-08",
@@ -2333,6 +2477,14 @@
   },
   {
    "periode": "2026-09",
+   "kode_simpul": "JMP",
+   "motor": 468,
+   "mobil": 82,
+   "truk": null,
+   "total": 550
+  },
+  {
+   "periode": "2026-09",
    "kode_simpul": "PMT",
    "motor": 2638,
    "mobil": 1675,
@@ -2354,6 +2506,14 @@
    "mobil": 133,
    "truk": 30,
    "total": 345
+  },
+  {
+   "periode": "2026-10",
+   "kode_simpul": "JMP",
+   "motor": 177,
+   "mobil": 0,
+   "truk": null,
+   "total": 177
   },
   {
    "periode": "2026-10",

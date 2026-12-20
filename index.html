@@ -918,7 +918,7 @@ footer a { color: inherit; }
         <li><strong>Barang Jampea</strong>: laporan mencampur ton dan m³ dalam satu kolom, jadi totalnya perkiraan kasar berat/volume. Maret dan April 2026 belum ada (laporan terpotong dan hasil pindaian). Untuk Juni, September, dan Oktober 2026, JUMLAH TOTAL laporan berbeda dari jumlah baris per kapalnya; yang dipakai jumlah per kapal. Dua muatan MITRA SINDO 20 di November 2025 tertulis dalam kg dan sudah dibagi 1.000.</li>
         <li><strong>Benteng 2025</strong> berasal dari rekap ringkasan, bukan log per kapal. Jumlah kedatangannya tidak tersedia (tampil &ldquo;–&rdquo; dan tidak dijumlahkan), dan angka Januari 2025 (penumpang naik 18.947, sekitar 10× bulan lain) masih perlu dicek ke laporan asli.</li>
         <li><strong>Pamatata</strong>: 2025 dari log harian ferry; 2026 dari laporan SIMOPEL. Perbandingan antartahun sebaiknya hati-hati.</li>
-        <li><strong>Kendaraan</strong> = turun + naik. Kendaraan ferry dan grafiknya hanya untuk Pamatata; tabel per bulan juga memuat Benteng dan Pattumbukang mulai Maret 2026. Log ferry 2025 memakai golongan tarif, sedangkan SIMOPEL 2026 hanya motor, mobil, dan truk. Kolom &ldquo;UN&rdquo; di SIMOPEL tidak dihitung karena nilainya bukan jumlah kendaraan. Di Pattumbukang September 2026, 51 truk dalam satu pelayaran kemungkinan salah kolom di laporan. Kendaraan di laporan Jampea belum diolah.</li>
+        <li><strong>Kendaraan</strong> = turun + naik. Kendaraan ferry dan grafiknya hanya untuk Pamatata; tabel per bulan juga memuat Jampea (2025–2026) serta Benteng dan Pattumbukang (mulai Maret 2026). Log ferry 2025 memakai golongan tarif, sedangkan SIMOPEL 2026 hanya motor, mobil, dan truk. Kolom &ldquo;UN&rdquo; di SIMOPEL tidak dihitung karena nilainya bukan jumlah kendaraan. Di Pattumbukang September 2026, 51 truk dalam satu pelayaran kemungkinan salah kolom di laporan. Laporan Jampea hanya mencatat mobil dan motor; kendaraan lanjutan (tetap di kapal) tidak dihitung. Laporan Jampea Oktober 2026 tidak memuat pelayaran ferry, sehingga kendaraannya jauh lebih sedikit.</li>
         <li><strong>Bulan kosong</strong> berarti laporan belum ada atau belum terbaca, bukan berarti tidak ada aktivitas. Pengecualian: Pattumbukang Oktober 2026, laporannya ada dan isinya nihil.</li>
       </ul>
       </section>
@@ -1191,7 +1191,7 @@ function vehicleMonths() {
     mobil: sum(r, ['gol_4_pnp', 'gol_4_brg']),
     truk: sum(r, ['gol_5_pnp', 'gol_5_brg', 'gol_6_pnp', 'gol_6_brg', 'gol_7', 'gol_8', 'gol_9']),
   }));
-  return ferry.concat(DATA.kendaraan_simopel.filter(r => r.kode_simpul === 'PMT'))
+  return ferry.concat(DATA.kendaraan_pelabuhan.filter(r => r.kode_simpul === 'PMT'))
     .sort((a, b) => a.periode.localeCompare(b.periode));
 }
 

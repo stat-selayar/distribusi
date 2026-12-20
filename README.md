@@ -25,8 +25,8 @@ Dataset disusun dengan prinsip **Tidy Data** (1 baris = 1 observasi) yang siap d
 1. **`master_transportasi_selayar.xlsx`** (Workbook Excel kompilasi 7 sheet dengan header tebal dan siap pakai).
 2. **`fact_rekap_bulanan.csv`** (Tabel fakta bulanan per moda/simpul: total trip, penumpang naik/turun/transit, tonase bongkar/muat barang, total kendaraan).
 3. **`fact_pamatata_ferry_harian.csv`** (2.058 trip harian kapal ferry ASDP: penumpang dewasa/anak dan rincian kendaraan Golongan I s.d. IX).
-4. **`fact_aroeppala_penerbangan_harian.csv`** (273 hari kalender penerbangan: pesawat, penumpang datang/berangkat, bagasi, kargo, dan pos).
-5. **`fact_log_pelayaran.csv`** (4.300+ record kunjungan kapal laut: nama kapal, GT, asal/tujuan, muatan komoditas, ternak, serta `wilker` dan `jenis_pelayaran` untuk Jampea).
+4. **`fact_aroeppala_penerbangan_harian.csv`** (334 hari kalender penerbangan: pesawat, penumpang datang/berangkat, bagasi, kargo, dan pos).
+5. **`fact_log_pelayaran.csv`** (4.600+ record kunjungan kapal laut: nama kapal, GT, asal/tujuan, muatan komoditas, ternak, serta `wilker` dan `jenis_pelayaran` untuk Jampea).
 6. **`fact_muatan_komoditas.csv`** (Laporan UPP Jampea, 1 baris = 1 komoditas pada 1 kunjungan kapal):
    - `arah`: `bongkar`, `muat`, atau `lanjutan` (muatan lanjutan tetap di kapal, jadi tidak dihitung ke bongkar/muat).
    - `kategori`: `barang` atau `hewan`; `satuan`: `ton_m3` atau `ekor`.
@@ -42,6 +42,8 @@ Dataset disusun dengan prinsip **Tidy Data** (1 baris = 1 observasi) yang siap d
 8. **`dim_simpul.csv`** (Metadata geospasial simpul transportasi).
 9. **`data/data_transportasi.json`** (Data ringkas yang dibaca langsung oleh `index.html`; dihasilkan otomatis oleh `build_datasets.py`).
 
+10. **`data/peta_selayar.json`** (Garis pantai untuk peta di kepala halaman; dihasilkan oleh `build_map.py`, hanya perlu dijalankan ulang bila garis pantai ingin diperbarui). Sumber: © kontributor [OpenStreetMap](https://www.openstreetmap.org/copyright), lisensi ODbL.
+
 ---
 
 ## 🔄 Cara Memperbarui Data (*Updating the Data*)
@@ -53,10 +55,11 @@ Untuk memperbarui data saat ada file laporan baru:
    python3 build_datasets.py
    ```
    Perintah ini memperbarui `data_bersih/` dan `data/data_transportasi.json`, sehingga website (`index.html`) otomatis menampilkan data terbaru.
+   Laporan SIMOPEL (Benteng, Pamatata, Pattumbukang) disimpan di `data_mentah/Benteng/<Tahun>/` dengan awalan `YYYY_MM_`, boleh Excel atau PDF digital. Hasil baca PDF dicocokkan dengan baris jumlah di laporannya; selisih di atas 0,5 dicetak sebagai `Warning`.
    Laporan Jampea boleh berupa PDF digital atau Excel dengan tabel 35 kolom yang sama. Hasil baca tiap laporan dicocokkan dengan baris **JUMLAH TOTAL**-nya; selisih di atas 0,5 dicetak sebagai `Warning` (bisa karena salah rumus di laporan, jadi periksa PDF-nya). Laporan tanpa JUMLAH TOTAL (terpotong) dan PDF hasil pindaian dilewati. `generate_dashboard.py` hanya membuat `dashboard_transportasi.html` (versi statis lama) dan tidak diperlukan untuk website.
    Data hotel dibaca dari `data_mentah/Hotel/vhts_tpk.csv`, yaitu sheet **TPK** dari Google Sheet VHTS yang diunduh sebagai CSV. Bisa diunduh otomatis dengan mengisi variabel lingkungan `VHTS_TPK_CSV_URL` (tautan ekspor CSV sheet TPK, `.../export?format=csv&gid=<gid sheet TPK>`). Jangan unduh atau commit sheet lain: isinya data per akomodasi yang wajib dirahasiakan.
    Rekap tahunan dari aplikasi VHTS (`data_mentah/Hotel/Rekap_Data_VHTS_<tahun>_*.xlsx`) juga dibaca, tetapi hanya sheet **Ringkasan Per Periode** (total bulanan semua akomodasi). Bulan yang ada di rekap menggantikan bulan yang sama dari sheet TPK; jika angka dasarnya berbeda, selisihnya dicetak sebagai `Warning`. Sheet lain di file rekap berisi data per hotel dan nama petugas, jadi file ini tetap di `data_mentah/` (tidak di-commit).
-   Butuh paket `openpyxl` dan `PyMuPDF`. Tes: `python3 -m unittest tests.test_build_datasets`.
+   Butuh paket `openpyxl` dan `PyMuPDF`. Tes: `python3 -m unittest tests.test_build_datasets tests.test_build_map`.
 3. Commit dan push ke GitHub:
    ```bash
    git add .

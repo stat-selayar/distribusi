@@ -12,7 +12,8 @@ import openpyxl
 from build_datasets import (RAW_DIR, VHTS_PUB_2023_GLOB, VHTS_REKAP_GLOB, VHTS_TPK_CSV, add_tpk_change, hotel_formula_diffs, hotel_record_from_row,
                             jampea_records_from_rows, merge_hotel_records, read_vhts_pdf_2023, read_vhts_rekap,
                             jampea_rows_from_sheet, jampea_total_diffs, normalize_komoditas, parse_id_number,
-                            parse_jampea_pdf, parse_jampea_words_pdf, parse_period_from_path, read_vhts_tpk, solve_hotel_counts)
+                            parse_jampea_pdf, parse_jampea_words_pdf, parse_period_from_path, read_vhts_tpk, simopel_pdf_records,
+                            simopel_rows_from_boxes, simopel_total_diffs, solve_hotel_counts)
 
 
 class ParsePeriodFromPathTest(unittest.TestCase):
@@ -175,6 +176,28 @@ class JampeaRecordsFromRowsTest(unittest.TestCase):
         self.assertEqual((a['barang_bongkar_ton'], a['barang_muat_ton'], a['hewan_naik_ekor']), (82.0, 1.5, 11))
         self.assertEqual(b['muatan'], [])
 
+    def test_vessel_with_unreadable_number_is_kept(self):
+        # October 2026 report: the 8th vessel's number is printed as "S".
+        vessel = dict(c2='RI', c5='28', c7='01-10-26', c13='07-10-26')
+        recs = jampea_records_from_rows([
+            jampea_row(c0='A', c1='PELAYARAN RAKYAT'),
+            jampea_row(c0='7', c1='NEW SELSABIEL', c16='SOLAR', c17='40', **vessel),
+            jampea_row(c0='S', c1='CAHAYA CEMERLANG', c16='B.CAMPURAN', c17='3', c22='KERBAU', c23='4', **vessel),
+            jampea_row(c16='LPG', c17='1'),
+        ], 2026, 10)
+        self.assertEqual([r['nama_kapal'] for r in recs], ['NEW SELSABIEL', 'CAHAYA CEMERLANG'])
+        self.assertEqual((recs[1]['barang_bongkar_ton'], recs[1]['hewan_naik_ekor']), (4.0, 4))
+
+    def test_passengers_on_an_unnumbered_second_row_are_counted(self):
+        # October 2026 report: SABUK NUSANTARA-85 has a second row without number or dates, and the subtotal includes it.
+        recs = jampea_records_from_rows([
+            jampea_row(c0='9', c1='SABUK NUSANTARA-85', c2='RI', c5='2097', c7='26-10-26', c28='34', c29='163'),
+            jampea_row(c1='SABUK NUSANTARA-85', c16='GC', c17='1', c28='42', c29='12'),
+            jampea_row(c17='21', c28='1.372', c29='816'),
+        ], 2026, 10)
+        self.assertEqual([(r['penumpang_turun'], r['penumpang_naik'], r['barang_bongkar_ton']) for r in recs],
+                         [(76, 175, 1.0)])
+
     def test_quantity_with_unit_or_overflowing_type_text(self):
         # The type text can spill into the quantity cell ('PERALATAN PANCAN' + 'G 100'); units can be appended.
         rows = [jampea_row(c0='1', c1='KAPALA', c30='PERALATAN PANCAN', c31='G 100'),
@@ -225,6 +248,71 @@ class JampeaExcelRealFileTest(unittest.TestCase):
         rec = next(r for r in recs if r['nama_kapal'] == 'SUMBER SURYA 02')
         self.assertEqual(rec['tanggal_tiba'], '27-02-26')
         self.assertEqual((rec['barang_bongkar_ton'], rec['barang_muat_ton'], rec['hewan_naik_ekor']), (25.0, 10.0, 11))
+
+
+def simopel_boxes(*words):
+    """Word boxes on a 41-column table whose columns are 10 pt wide: (column, y, text)."""
+    return [(col * 10 + 1, y, text) for col, y, text in words]
+
+
+class SimopelRowsFromBoxesTest(unittest.TestCase):
+    EDGES = [i * 10 for i in range(42)]
+
+    def test_wrapped_cells_and_cargo_lines(self):
+        # Departure date and time wrap around the vessel line; "HEAD TRUCK" wraps around its quantity.
+        rows = simopel_rows_from_boxes(simopel_boxes(
+            (8, 97, '13-10-2026'),
+            (0, 100, '1'), (1, 100, 'JUSMA'), (1, 100, 'JAYA'), (6, 100, '7/10/2026'), (6, 100, '20:30'), (4, 100, '21'), (18, 100, '12'),
+            (8, 103, '14:30:00'), (8, 103, '14-10-2026'),
+            (10, 104, 'HEAD'), (0, 106, '2'), (1, 106, 'FIVE'), (4, 106, '640'), (6, 106, '30-09-2026'), (11, 106, '34'), (10, 108, 'TRUCK'),
+            (8, 109, '08:00:00'),
+            (10, 112, 'SEMEN'), (11, 112, '1,250'),
+        ), self.EDGES)
+        # Same 42-column layout as the Excel reports, which have the captain in column 4.
+        self.assertEqual([r[1] for r in rows], ['JUSMA JAYA', 'FIVE', None])
+        self.assertEqual([(r[7], r[9]) for r in rows[:2]], [('2026-10-07', '2026-10-13'), ('2026-09-30', '2026-10-14')])
+        self.assertEqual([(r[11], r[12]) for r in rows], [(None, None), ('HEAD TRUCK', 34.0), ('SEMEN', 1250.0)])
+        self.assertEqual(rows[0][19], 12.0)
+
+    def test_missing_departure_date_is_not_shifted_to_another_vessel(self):
+        with self.assertRaises(ValueError):
+            simopel_rows_from_boxes(simopel_boxes(
+                (0, 100, '1'), (1, 100, 'A'), (4, 100, '21'), (6, 100, '1/10/2026'),
+                (0, 106, '2'), (1, 106, 'B'), (4, 106, '22'), (6, 106, '1/10/2026'), (8, 106, '2/10/2026')), self.EDGES)
+
+
+SIMOPEL_OCT_PDF = os.path.join(RAW_DIR, 'Benteng/2026/2026_10_SIMOPEL OKTOBER 2026.pdf')
+
+
+@unittest.skipUnless(os.path.exists(SIMOPEL_OCT_PDF), 'raw data not available')
+class SimopelPdfRealFileTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.recs, cls.totals = simopel_pdf_records(fitz.open(SIMOPEL_OCT_PDF), 2026, 10)
+
+    def port(self, name):
+        return [r for r in self.recs if r['pelabuhan'] == name]
+
+    def test_passengers_match_report_totals(self):
+        for name, turun, naik in (('Pelabuhan Benteng', 2906, 2456), ('Pelabuhan Pamatata', 8262, 11207)):
+            self.assertEqual((sum(r['penumpang_turun'] for r in self.port(name)),
+                              sum(r['penumpang_naik'] for r in self.port(name))), (turun, naik))
+        self.assertEqual(self.port('Pelabuhan Pattumbukang'), [])
+
+    def test_cargo_matches_report_totals(self):
+        benteng = self.port('Pelabuhan Benteng')
+        self.assertEqual(sum(r['barang_bongkar_ton'] for r in benteng), 472 + 467 + 2369)
+        self.assertEqual(sum(r['barang_muat_ton'] for r in benteng), 467 + 143 + 236 + 3)
+        self.assertEqual(simopel_total_diffs(self.recs, self.totals), [])
+
+    def test_cargo_continues_across_page_break(self):
+        # The last vessel on page 2 loads LPG and PIPA there, and SEPEDA 1 at the top of page 3.
+        rec = next(r for r in self.recs if r['nama_kapal'] == 'TIGA PUTRI BONERATE' and r['tanggal_tiba'] == '2026-10-13')
+        self.assertEqual(rec['jenis_barang_muat'][-1], 'SEPEDA')
+
+    def test_dates_are_iso(self):
+        for r in self.recs:
+            self.assertRegex(r['tanggal_tiba'] + r['tanggal_berangkat'], r'^(2026-\d\d-\d\d){2}$')
 
 
 class NormalizeKomoditasTest(unittest.TestCase):

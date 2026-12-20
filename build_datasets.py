@@ -34,8 +34,8 @@ SIMPUL_DATA = [
         'kabupaten': 'Kepulauan Selayar',
         'kecamatan': 'Bontoharu',
         'wilayah': 'Daratan Pulau Selayar',
-        'latitude': -6.196389,
-        'longitude': 120.463333,
+        'latitude': -6.1784,
+        'longitude': 120.4385,
         'operator': 'Ditjen Perhubungan Udara Kemenhub'
     },
     {
@@ -58,8 +58,8 @@ SIMPUL_DATA = [
         'kabupaten': 'Kepulauan Selayar',
         'kecamatan': 'Bontomatene',
         'wilayah': 'Ujung Utara Pulau Selayar',
-        'latitude': -5.850556,
-        'longitude': 120.448056,
+        'latitude': -5.8365,
+        'longitude': 120.5175,
         'operator': 'BPTD Kelas II Sulsel / PT ASDP Indonesia Ferry'
     },
     {
@@ -70,8 +70,8 @@ SIMPUL_DATA = [
         'kabupaten': 'Kepulauan Selayar',
         'kecamatan': 'Pasimasunggu',
         'wilayah': 'Pulau Jampea (Kepulauan Luar)',
-        'latitude': -7.078889,
-        'longitude': 120.675833,
+        'latitude': -7.0606,
+        'longitude': 120.6130,
         'operator': 'Ditjen Perhubungan Laut Kemenhub'
     },
     {
@@ -403,8 +403,8 @@ def jampea_vessel_from_rows(rows, tahun, bulan, wilker='', jenis_pelayaran=''):
         'loa': parse_id_number(r[4]) or 0.0,
         'pelabuhan_asal': r[9],
         'pelabuhan_tujuan': r[15],
-        'penumpang_turun': int(parse_id_number(r[28]) or 0),
-        'penumpang_naik': int(parse_id_number(r[29]) or 0),
+        'penumpang_turun': int(sum(parse_id_number(c[28]) or 0 for c in rows)),
+        'penumpang_naik': int(sum(parse_id_number(c[29]) or 0 for c in rows)),
         'barang_bongkar_ton': total('bongkar', 'barang'),
         'barang_muat_ton': total('muat', 'barang'),
         'jenis_barang_bongkar': jenis('bongkar'),
@@ -454,7 +454,9 @@ def jampea_records_from_rows(rows, tahun, bulan):
         if is_jampea_page_carry(c):
             continue
         heading = jampea_section_heading(c)
-        is_vessel = re.fullmatch(r'\d+|#+', c[0]) and re.search(r'[A-Za-z]', c[1])
+        # A garbled number ('S' for 8) still starts a vessel when the row has a tonnage and an arrival date.
+        is_vessel = re.search(r'[A-Za-z]', c[1]) and (
+            re.fullmatch(r'\d+|#+', c[0]) or (c[0] and c[7] and parse_id_number(c[5]) is not None))
         if heading or is_vessel:
             close()
             block = None
@@ -593,6 +595,221 @@ def parse_jampea_pdf(doc, tahun, bulan):
     return jampea_records_from_rows(jampea_doc_rows(doc), tahun, bulan)
 
 
+def simopel_port_name(text):
+    """Port a SIMOPEL sheet name or page heading refers to."""
+    text = text.upper()
+    if 'BENTENG' in text:
+        return 'Pelabuhan Benteng'
+    return 'Pelabuhan Pamatata' if 'PAMATATA' in text else 'Pelabuhan Pattumbukang'
+
+
+def simopel_records_from_rows(rows, pelabuhan, tahun, bulan):
+    """Ship-visit records from the body rows (42 cells) of one port's SIMOPEL table."""
+    records = []
+    curr_vessel = None
+    for r in rows:
+        v_nama = r[1] if len(r) > 1 else None
+
+        # Cek baris kapal baru
+        if v_nama and isinstance(v_nama, str) and len(v_nama.strip()) > 2 and not any(x in v_nama.upper() for x in ['NAMA', 'TOTAL', 'JUMLAH', 'KANTOR', 'PELABUHAN']):
+            # Simpan data kapal sebelumnya jika ada
+            if curr_vessel:
+                records.append(curr_vessel)
+
+            tgl_tiba = str(r[7]).split()[0] if len(r) > 7 and r[7] else ''
+            tgl_brgkt = str(r[9]).split()[0] if len(r) > 9 and r[9] else ''
+
+            curr_vessel = {
+                'pelabuhan': pelabuhan,
+                'tahun': tahun,
+                'bulan': bulan,
+                'tanggal_tiba': tgl_tiba,
+                'tanggal_berangkat': tgl_brgkt,
+                'nama_kapal': v_nama.strip(),
+                'tipe_kapal': str(r[2]).strip() if len(r) > 2 and r[2] else '',
+                'bendera': str(r[3]).strip() if len(r) > 3 and r[3] else 'ID',
+                'gt': float(r[5]) if len(r) > 5 and isinstance(r[5], (int, float)) else 0.0,
+                'loa': float(r[6]) if len(r) > 6 and isinstance(r[6], (int, float)) else 0.0,
+                'pelabuhan_asal': str(r[8]).strip() if len(r) > 8 and r[8] else '',
+                'pelabuhan_tujuan': str(r[10]).strip() if len(r) > 10 and r[10] else '',
+                'penumpang_turun': int(r[19]) if len(r) > 19 and isinstance(r[19], (int, float)) else 0,
+                'penumpang_naik': int(r[34]) if len(r) > 34 and isinstance(r[34], (int, float)) else 0,
+                'barang_bongkar_ton': 0.0,
+                'barang_muat_ton': 0.0,
+                'jenis_barang_bongkar': [],
+                'jenis_barang_muat': [],
+                'hewan_turun_ekor': int(r[21]) if len(r) > 21 and isinstance(r[21], (int, float)) else 0,
+                'hewan_naik_ekor': int(r[36]) if len(r) > 36 and isinstance(r[36], (int, float)) else 0,
+            }
+
+            # Cek barang di baris utama
+            for col_j, col_m in [(11, 12), (13, 14), (15, 16), (17, 18)]:
+                if len(r) > col_m and isinstance(r[col_m], (int, float)):
+                    curr_vessel['barang_bongkar_ton'] += float(r[col_m])
+                    if len(r) > col_j and r[col_j]:
+                        curr_vessel['jenis_barang_bongkar'].append(str(r[col_j]).strip())
+
+            for col_j, col_m in [(26, 27), (28, 29), (30, 31), (32, 33)]:
+                if len(r) > col_m and isinstance(r[col_m], (int, float)):
+                    curr_vessel['barang_muat_ton'] += float(r[col_m])
+                    if len(r) > col_j and r[col_j]:
+                        curr_vessel['jenis_barang_muat'].append(str(r[col_j]).strip())
+
+        elif curr_vessel and (not v_nama or not str(v_nama).strip()):
+            # Baris lanjutan (additional cargo)
+            for col_j, col_m in [(11, 12), (13, 14), (15, 16), (17, 18)]:
+                if len(r) > col_m and isinstance(r[col_m], (int, float)):
+                    curr_vessel['barang_bongkar_ton'] += float(r[col_m])
+                    if len(r) > col_j and r[col_j]:
+                        curr_vessel['jenis_barang_bongkar'].append(str(r[col_j]).strip())
+
+            for col_j, col_m in [(26, 27), (28, 29), (30, 31), (32, 33)]:
+                if len(r) > col_m and isinstance(r[col_m], (int, float)):
+                    curr_vessel['barang_muat_ton'] += float(r[col_m])
+                    if len(r) > col_j and r[col_j]:
+                        curr_vessel['jenis_barang_muat'].append(str(r[col_j]).strip())
+
+    if curr_vessel:
+        records.append(curr_vessel)
+    return records
+
+
+# SIMOPEL PDFs print the Excel table without its captain column (index 4), so PDF column i >= 4 is Excel column i + 1.
+SIMOPEL_PDF_NCOLS = 41
+# (type column, quantity column) of every cargo and animal group in the PDF.
+SIMOPEL_PDF_PAIRS = [(10, 11), (12, 13), (14, 15), (16, 17), (19, 20), (25, 26), (27, 28), (29, 30), (31, 32), (34, 35)]
+SIMOPEL_PDF_COUNTS = [18, 21, 22, 23, 24, 33, 36, 37, 38, 39]
+SIMOPEL_LINE_HEIGHT = 6.0
+# Fields compared with the table's total row, and the PDF columns whose totals add up to them.
+SIMOPEL_TOTAL_COLS = {'gt': [4], 'barang_bongkar_ton': [11, 13, 15, 17], 'penumpang_turun': [18],
+                      'hewan_turun_ekor': [20], 'barang_muat_ton': [26, 28, 30, 32], 'penumpang_naik': [33],
+                      'hewan_naik_ekor': [35]}
+
+
+def parse_simopel_number(s):
+    """Parse '78,640' or '19.4' (comma for thousands, dot for decimals); None if `s` is not a number."""
+    s = s.replace(',', '')
+    return float(s) if re.fullmatch(r'\d+(?:\.\d+)?', s) else None
+
+
+def simopel_boxes_by_column(boxes, edges):
+    """{column: [(y, text)]} with the words of a column on the same text line joined."""
+    columns = {}
+    for x0, y, text in sorted(boxes, key=lambda b: (round(b[1], 1), b[0])):
+        col = bisect.bisect_right(edges, x0) - 1
+        if not 0 <= col < SIMOPEL_PDF_NCOLS:
+            continue
+        cells = columns.setdefault(col, [])
+        if cells and y - cells[-1][0] < 1:
+            cells[-1] = (cells[-1][0], f'{cells[-1][1]} {text}')
+        else:
+            cells.append((y, text))
+    return columns
+
+
+def simopel_rows_from_boxes(boxes, edges):
+    """Turn the (x0, y_center, text) word boxes of a table body into rows laid out like the Excel reports.
+
+    A vessel line has a name and a tonnage. Further cargo lines below it become rows without a name.
+    Wrapped text belongs to the closest line: a type to its quantity, anything else to its vessel.
+    """
+    columns = simopel_boxes_by_column(boxes, edges)
+    names = [y for y, _ in columns.get(1, [])]
+    vessels = [y for y, text in columns.get(4, [])
+               if parse_simopel_number(text) is not None and any(abs(y - n) < 1 for n in names)]
+
+    def nearest(y, ys):
+        best = min(ys, key=lambda v: abs(v - y), default=None)
+        return best if best is not None and abs(best - y) <= SIMOPEL_LINE_HEIGHT else None
+
+    lines = {}  # y of the text line -> 42 cells
+
+    def cells_at(y):
+        y = next((k for k in lines if abs(k - y) < 1), y)
+        return lines.setdefault(y, [None] * (SIMOPEL_PDF_NCOLS + 1))
+
+    for y in vessels:
+        cells_at(y)
+    for col in (0, 1, 2, 3, 4, 5, 7, 9):
+        for y, text in columns.get(col, []):
+            v = nearest(y, vessels)
+            if v is not None:
+                cells, i = cells_at(v), col + (col >= 4)
+                cells[i] = f'{cells[i]} {text}' if cells[i] else text
+    for y in vessels:
+        for i in (5, 6):
+            cells_at(y)[i] = parse_simopel_number(cells_at(y)[i] or '')
+
+    # Date cells wrap onto lines shared with the neighbouring vessels, so dates are matched by order.
+    for col in (6, 8):
+        dates = [m for _, text in columns.get(col, []) for m in re.findall(r'(\d{1,2})[-/](\d{1,2})[-/](\d{4})', text)]
+        if len(dates) != len(vessels):
+            raise ValueError(f'{len(dates)} tanggal untuk {len(vessels)} kapal')
+        for y, (d, m, t) in zip(vessels, dates):
+            cells_at(y)[col + 1] = datetime.date(int(t), int(m), int(d)).isoformat()
+
+    for col in SIMOPEL_PDF_COUNTS:
+        for y, text in columns.get(col, []):
+            cells_at(y)[col + 1] = parse_simopel_number(text)
+    for col_j, col_q in SIMOPEL_PDF_PAIRS:
+        quantities = {y: n for y, text in columns.get(col_q, []) if (n := parse_simopel_number(text)) is not None}
+        for y, n in quantities.items():
+            cells_at(y)[col_q + 1] = n
+        for y, text in columns.get(col_j, []):
+            q = nearest(y, quantities)
+            if q is not None:
+                cells = cells_at(q)
+                cells[col_j + 1] = f'{cells[col_j + 1]} {text}' if cells[col_j + 1] else text
+    return [lines[y] for y in sorted(lines)]
+
+
+def simopel_pdf_records(doc, tahun, bulan):
+    """(records, {port: {field: total}}) from a text SIMOPEL PDF; both are empty for a scanned one.
+
+    Each port starts on a page with a table header; pages without one continue the previous table.
+    """
+    rows, totals = {}, {}
+    edges, pelabuhan = None, None
+    for page in doc:
+        boxes = [(w[0], (w[1] + w[3]) / 2, w[4]) for w in page.get_text('words')]
+        top = 0
+        for table in page.find_tables().tables if boxes else []:
+            numbers = [str(i + 1) for i in range(SIMOPEL_PDF_NCOLS)]
+            row = next((r for r, text in zip(table.rows, table.extract()) if text == numbers), None)
+            if row:
+                edges = [c[0] for c in row.cells] + [row.cells[-1][2]]
+                top = row.bbox[3]
+                pelabuhan = simopel_port_name(' '.join(b[2] for b in boxes if b[1] < table.bbox[1]))
+        if not edges or pelabuhan in totals:
+            continue
+        columns = simopel_boxes_by_column([b for b in boxes if b[1] > top], edges)
+        names = [y for y, _ in columns.get(1, [])]
+        # The total row has a tonnage but no vessel name; the recap below it is not part of the table.
+        total_y = next((y for y, text in columns.get(4, [])
+                        if parse_simopel_number(text) is not None and not any(abs(y - n) < 1 for n in names)), None)
+        body = [b for b in boxes if top < b[1] < (total_y - 1 if total_y else float('inf'))]
+        # Collected per port first: the cargo of a page's last vessel can continue on the next page.
+        rows.setdefault(pelabuhan, []).extend(simopel_rows_from_boxes(body, edges))
+        if total_y:
+            total = {col: parse_simopel_number(text) or 0 for col, cells in columns.items()
+                     for y, text in cells if abs(y - total_y) < 1}
+            totals[pelabuhan] = {f: sum(total.get(c, 0) for c in cols) for f, cols in SIMOPEL_TOTAL_COLS.items()}
+    records = [rec for port, port_rows in rows.items()
+               for rec in simopel_records_from_rows(port_rows, port, tahun, bulan)]
+    return records, totals
+
+
+def simopel_total_diffs(records, totals):
+    """[(port, field, parsed, report)] where summed records differ from the report's total row by more than 0.5."""
+    diffs = []
+    for pelabuhan, total in totals.items():
+        for field, report in total.items():
+            parsed = sum(r[field] for r in records if r['pelabuhan'] == pelabuhan)
+            if abs(parsed - report) > 0.5:
+                diffs.append((pelabuhan, field, round(parsed, 3), report))
+    return diffs
+
+
 def process_ship_logs():
     records = []
 
@@ -606,75 +823,25 @@ def process_ship_logs():
 
         for sname in wb.sheetnames:
             ws = wb[sname]
-            pelabuhan_nama = 'Pelabuhan Benteng' if 'BENTENG' in sname.upper() else ('Pelabuhan Pamatata' if 'PAMATATA' in sname.upper() else 'Pelabuhan Pattumbukang')
+            records.extend(simopel_records_from_rows(list(ws.iter_rows(values_only=True))[11:],
+                                                     simopel_port_name(sname), 2026, bulan_num))
 
-            curr_vessel = None
-            for i, r in enumerate(ws.iter_rows(values_only=True)):
-                if i < 11:
-                    continue
-                v_nama = r[1] if len(r) > 1 else None
-
-                # Cek baris kapal baru
-                if v_nama and isinstance(v_nama, str) and len(v_nama.strip()) > 2 and not any(x in v_nama.upper() for x in ['NAMA', 'TOTAL', 'JUMLAH', 'KANTOR', 'PELABUHAN']):
-                    # Simpan data kapal sebelumnya jika ada
-                    if curr_vessel:
-                        records.append(curr_vessel)
-
-                    tgl_tiba = str(r[7]).split()[0] if len(r) > 7 and r[7] else ''
-                    tgl_brgkt = str(r[9]).split()[0] if len(r) > 9 and r[9] else ''
-
-                    curr_vessel = {
-                        'pelabuhan': pelabuhan_nama,
-                        'tahun': 2026,
-                        'bulan': bulan_num,
-                        'tanggal_tiba': tgl_tiba,
-                        'tanggal_berangkat': tgl_brgkt,
-                        'nama_kapal': v_nama.strip(),
-                        'tipe_kapal': str(r[2]).strip() if len(r) > 2 and r[2] else '',
-                        'bendera': str(r[3]).strip() if len(r) > 3 and r[3] else 'ID',
-                        'gt': float(r[5]) if len(r) > 5 and isinstance(r[5], (int, float)) else 0.0,
-                        'loa': float(r[6]) if len(r) > 6 and isinstance(r[6], (int, float)) else 0.0,
-                        'pelabuhan_asal': str(r[8]).strip() if len(r) > 8 and r[8] else '',
-                        'pelabuhan_tujuan': str(r[10]).strip() if len(r) > 10 and r[10] else '',
-                        'penumpang_turun': int(r[19]) if len(r) > 19 and isinstance(r[19], (int, float)) else 0,
-                        'penumpang_naik': int(r[34]) if len(r) > 34 and isinstance(r[34], (int, float)) else 0,
-                        'barang_bongkar_ton': 0.0,
-                        'barang_muat_ton': 0.0,
-                        'jenis_barang_bongkar': [],
-                        'jenis_barang_muat': [],
-                        'hewan_turun_ekor': int(r[21]) if len(r) > 21 and isinstance(r[21], (int, float)) else 0,
-                        'hewan_naik_ekor': int(r[36]) if len(r) > 36 and isinstance(r[36], (int, float)) else 0,
-                    }
-
-                    # Cek barang di baris utama
-                    for col_j, col_m in [(11, 12), (13, 14), (15, 16), (17, 18)]:
-                        if len(r) > col_m and isinstance(r[col_m], (int, float)):
-                            curr_vessel['barang_bongkar_ton'] += float(r[col_m])
-                            if len(r) > col_j and r[col_j]:
-                                curr_vessel['jenis_barang_bongkar'].append(str(r[col_j]).strip())
-
-                    for col_j, col_m in [(26, 27), (28, 29), (30, 31), (32, 33)]:
-                        if len(r) > col_m and isinstance(r[col_m], (int, float)):
-                            curr_vessel['barang_muat_ton'] += float(r[col_m])
-                            if len(r) > col_j and r[col_j]:
-                                curr_vessel['jenis_barang_muat'].append(str(r[col_j]).strip())
-
-                elif curr_vessel and (not v_nama or not str(v_nama).strip()):
-                    # Baris lanjutan (additional cargo)
-                    for col_j, col_m in [(11, 12), (13, 14), (15, 16), (17, 18)]:
-                        if len(r) > col_m and isinstance(r[col_m], (int, float)):
-                            curr_vessel['barang_bongkar_ton'] += float(r[col_m])
-                            if len(r) > col_j and r[col_j]:
-                                curr_vessel['jenis_barang_bongkar'].append(str(r[col_j]).strip())
-
-                    for col_j, col_m in [(26, 27), (28, 29), (30, 31), (32, 33)]:
-                        if len(r) > col_m and isinstance(r[col_m], (int, float)):
-                            curr_vessel['barang_muat_ton'] += float(r[col_m])
-                            if len(r) > col_j and r[col_j]:
-                                curr_vessel['jenis_barang_muat'].append(str(r[col_j]).strip())
-
-            if curr_vessel:
-                records.append(curr_vessel)
+    # Laporan SIMOPEL yang hanya tersedia sebagai PDF digital (mulai Okt 2026)
+    for fpath in sorted(f for f in glob.glob(os.path.join(RAW_DIR, 'Benteng/2026/*')) if f.lower().endswith('.pdf')):
+        fname = os.path.basename(fpath)
+        tahun, bulan = parse_period_from_path(fpath)
+        try:
+            simopel_records, totals = simopel_pdf_records(fitz.open(fpath), tahun, bulan)
+        except ValueError as e:
+            print(f"Warning parsing {fname}: {e}")
+            continue
+        if not totals:
+            print(f"Warning: tidak ada data terbaca dari {fname} "
+                  f"(kemungkinan hasil pindaian gambar; butuh versi Excel)")
+            continue
+        for pelabuhan, field, parsed, report in simopel_total_diffs(simopel_records, totals):
+            print(f"Warning: {fname} {pelabuhan} {field} terbaca {parsed:g}, jumlah laporan {report:g}")
+        records.extend(simopel_records)
 
     # B. Laporan bulanan UPP Jampea (PDF digital 2025-2026; Excel bila tersedia)
     jampea_files = sorted(f for f in glob.glob(os.path.join(RAW_DIR, 'Jampea/*/*'))

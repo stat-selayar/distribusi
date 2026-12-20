@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-11-05 15:04 WITA",
+ "updated_at": "2026-12-20 22:39 WITA",
  "dim_simpul": [
   {
    "kode_simpul": "ARO",
@@ -9,8 +9,8 @@
    "kabupaten": "Kepulauan Selayar",
    "kecamatan": "Bontoharu",
    "wilayah": "Daratan Pulau Selayar",
-   "latitude": -6.196389,
-   "longitude": 120.463333,
+   "latitude": -6.1784,
+   "longitude": 120.4385,
    "operator": "Ditjen Perhubungan Udara Kemenhub"
   },
   {
@@ -33,8 +33,8 @@
    "kabupaten": "Kepulauan Selayar",
    "kecamatan": "Bontomatene",
    "wilayah": "Ujung Utara Pulau Selayar",
-   "latitude": -5.850556,
-   "longitude": 120.448056,
+   "latitude": -5.8365,
+   "longitude": 120.5175,
    "operator": "BPTD Kelas II Sulsel / PT ASDP Indonesia Ferry"
   },
   {
@@ -45,8 +45,8 @@
    "kabupaten": "Kepulauan Selayar",
    "kecamatan": "Pasimasunggu",
    "wilayah": "Pulau Jampea (Kepulauan Luar)",
-   "latitude": -7.078889,
-   "longitude": 120.675833,
+   "latitude": -7.0606,
+   "longitude": 120.613,
    "operator": "Ditjen Perhubungan Laut Kemenhub"
   },
   {
@@ -1808,6 +1808,126 @@
    "barang_bongkar_ton": 8.6,
    "barang_muat_ton": 8.6,
    "total_barang_ton": 17.2,
+   "kendaraan_turun": 0,
+   "kendaraan_naik": 0,
+   "total_kendaraan": 0,
+   "hewan_bongkar_ekor": 0,
+   "hewan_muat_ekor": 0,
+   "total_hewan_ekor": 0
+  },
+  {
+   "tahun": 2026,
+   "bulan": 10,
+   "periode": "2026-10",
+   "kode_simpul": "ARO",
+   "nama_simpul": "Bandar Udara H. Aroeppala",
+   "moda": "Udara",
+   "kunjungan_datang": 1,
+   "kunjungan_berangkat": 1,
+   "total_kunjungan": 2,
+   "penumpang_turun": 6,
+   "penumpang_naik": 21,
+   "penumpang_transit": 0,
+   "total_penumpang": 27,
+   "barang_bongkar_ton": 0.02,
+   "barang_muat_ton": 0.08,
+   "total_barang_ton": 0.1,
+   "kendaraan_turun": 0,
+   "kendaraan_naik": 0,
+   "total_kendaraan": 0,
+   "hewan_bongkar_ekor": 0,
+   "hewan_muat_ekor": 0,
+   "total_hewan_ekor": 0
+  },
+  {
+   "tahun": 2026,
+   "bulan": 10,
+   "periode": "2026-10",
+   "kode_simpul": "BTG",
+   "nama_simpul": "Pelabuhan Benteng",
+   "moda": "Laut",
+   "kunjungan_datang": 113,
+   "kunjungan_berangkat": 113,
+   "total_kunjungan": 226,
+   "penumpang_turun": 2906,
+   "penumpang_naik": 2456,
+   "penumpang_transit": 0,
+   "total_penumpang": 5362,
+   "barang_bongkar_ton": 3308.0,
+   "barang_muat_ton": 849.0,
+   "total_barang_ton": 4157.0,
+   "kendaraan_turun": 0,
+   "kendaraan_naik": 0,
+   "total_kendaraan": 0,
+   "hewan_bongkar_ekor": 7,
+   "hewan_muat_ekor": 1,
+   "total_hewan_ekor": 8
+  },
+  {
+   "tahun": 2026,
+   "bulan": 10,
+   "periode": "2026-10",
+   "kode_simpul": "JMP",
+   "nama_simpul": "Pelabuhan Jampea",
+   "moda": "Laut",
+   "kunjungan_datang": 114,
+   "kunjungan_berangkat": 114,
+   "total_kunjungan": 228,
+   "penumpang_turun": 3686,
+   "penumpang_naik": 3197,
+   "penumpang_transit": 0,
+   "total_penumpang": 6883,
+   "barang_bongkar_ton": 1361.0,
+   "barang_muat_ton": 1088.5,
+   "total_barang_ton": 2449.5,
+   "kendaraan_turun": 0,
+   "kendaraan_naik": 0,
+   "total_kendaraan": 0,
+   "hewan_bongkar_ekor": 0,
+   "hewan_muat_ekor": 243,
+   "total_hewan_ekor": 243
+  },
+  {
+   "tahun": 2026,
+   "bulan": 10,
+   "periode": "2026-10",
+   "kode_simpul": "PMT",
+   "nama_simpul": "Pelabuhan Pamatata",
+   "moda": "Laut",
+   "kunjungan_datang": 84,
+   "kunjungan_berangkat": 84,
+   "total_kunjungan": 168,
+   "penumpang_turun": 8262,
+   "penumpang_naik": 11207,
+   "penumpang_transit": 0,
+   "total_penumpang": 19469,
+   "barang_bongkar_ton": 0.0,
+   "barang_muat_ton": 0.0,
+   "total_barang_ton": 0.0,
+   "kendaraan_turun": 0,
+   "kendaraan_naik": 0,
+   "total_kendaraan": 0,
+   "hewan_bongkar_ekor": 0,
+   "hewan_muat_ekor": 0,
+   "total_hewan_ekor": 0
+  },
+  {
+   "tahun": 2026,
+   "bulan": 11,
+   "periode": "2026-11",
+   "kode_simpul": "ARO",
+   "nama_simpul": "Bandar Udara H. Aroeppala",
+   "moda": "Udara",
+   "kunjungan_datang": 14,
+   "kunjungan_berangkat": 14,
+   "total_kunjungan": 28,
+   "penumpang_turun": 430,
+   "penumpang_naik": 471,
+   "penumpang_transit": 0,
+   "total_penumpang": 901,
+   "barang_bongkar_ton": 2.27,
+   "barang_muat_ton": 2.82,
+   "total_barang_ton": 5.09,
    "kendaraan_turun": 0,
    "kendaraan_naik": 0,
    "total_kendaraan": 0,
@@ -8421,6 +8541,519 @@
    "komoditas": "SAPI",
    "satuan": "ekor",
    "jumlah": 42.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BAHAN BANGUNAN",
+   "satuan": "ton_m3",
+   "jumlah": 3.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BARANG CAMPURAN",
+   "satuan": "ton_m3",
+   "jumlah": 189.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BATANG BESI",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BAWANG",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BBM",
+   "satuan": "ton_m3",
+   "jumlah": 245.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BERAS",
+   "satuan": "ton_m3",
+   "jumlah": 149.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BESI",
+   "satuan": "ton_m3",
+   "jumlah": 3.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BESI KAWAT BETON",
+   "satuan": "ton_m3",
+   "jumlah": 2.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "BOX IKAN",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "DRUM BBM",
+   "satuan": "ton_m3",
+   "jumlah": 20.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "DRUM PERTALITE",
+   "satuan": "ton_m3",
+   "jumlah": 14.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "DRUM PERTAMAX",
+   "satuan": "ton_m3",
+   "jumlah": 2.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "DRUM SOLAR",
+   "satuan": "ton_m3",
+   "jumlah": 7.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "GARAM",
+   "satuan": "ton_m3",
+   "jumlah": 20.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "GENERAL CARGO",
+   "satuan": "ton_m3",
+   "jumlah": 38.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "LEMARI",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "LPG",
+   "satuan": "ton_m3",
+   "jumlah": 128.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "PIPA",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "PUPUK",
+   "satuan": "ton_m3",
+   "jumlah": 18.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SEMBAKO",
+   "satuan": "ton_m3",
+   "jumlah": 9.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SEMEN",
+   "satuan": "ton_m3",
+   "jumlah": 400.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SEMEN 40",
+   "satuan": "ton_m3",
+   "jumlah": 9.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SEMEN 50",
+   "satuan": "ton_m3",
+   "jumlah": 7.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SOLAR",
+   "satuan": "ton_m3",
+   "jumlah": 80.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "SPANDEK",
+   "satuan": "ton_m3",
+   "jumlah": 1.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "TEGEL",
+   "satuan": "ton_m3",
+   "jumlah": 2.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "bongkar",
+   "kategori": "barang",
+   "komoditas": "TEGEL BESI PIPA",
+   "satuan": "ton_m3",
+   "jumlah": 10.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "ASAM",
+   "satuan": "ton_m3",
+   "jumlah": 35.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "BARANG CAMPURAN",
+   "satuan": "ton_m3",
+   "jumlah": 10.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "BERAS",
+   "satuan": "ton_m3",
+   "jumlah": 40.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "GENERAL CARGO",
+   "satuan": "ton_m3",
+   "jumlah": 2892.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "KACANG",
+   "satuan": "ton_m3",
+   "jumlah": 3.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "RUMPUT LAUT",
+   "satuan": "ton_m3",
+   "jumlah": 22.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "lanjutan",
+   "kategori": "barang",
+   "komoditas": "SEMEN",
+   "satuan": "ton_m3",
+   "jumlah": 159.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "ARANG",
+   "satuan": "ton_m3",
+   "jumlah": 56.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "BERAS",
+   "satuan": "ton_m3",
+   "jumlah": 46.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "BOX IKAN",
+   "satuan": "ton_m3",
+   "jumlah": 2.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "BUAH KELAPA",
+   "satuan": "ton_m3",
+   "jumlah": 3.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "DEDAK",
+   "satuan": "ton_m3",
+   "jumlah": 17.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "DRUM KOSONG",
+   "satuan": "ton_m3",
+   "jumlah": 9.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "GABUS IKAN",
+   "satuan": "ton_m3",
+   "jumlah": 18.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "GENERAL CARGO",
+   "satuan": "ton_m3",
+   "jumlah": 73.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "HASIL BUMI",
+   "satuan": "ton_m3",
+   "jumlah": 5.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "IKAN",
+   "satuan": "ton_m3",
+   "jumlah": 8.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "IKAN KERING",
+   "satuan": "ton_m3",
+   "jumlah": 22.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "JAMBU MENTE",
+   "satuan": "ton_m3",
+   "jumlah": 309.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "KACANG GUDE",
+   "satuan": "ton_m3",
+   "jumlah": 4.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "KAYU BALOK KELAPA",
+   "satuan": "ton_m3",
+   "jumlah": 15.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "KAYU KELAPA",
+   "satuan": "ton_m3",
+   "jumlah": 136.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "KELAPA",
+   "satuan": "ton_m3",
+   "jumlah": 2.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "KOPRA",
+   "satuan": "ton_m3",
+   "jumlah": 284.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "LPG",
+   "satuan": "ton_m3",
+   "jumlah": 1.5
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "LPG KOSONG",
+   "satuan": "ton_m3",
+   "jumlah": 74.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "barang",
+   "komoditas": "PISANG",
+   "satuan": "ton_m3",
+   "jumlah": 4.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "hewan",
+   "komoditas": "KAMBING",
+   "satuan": "ekor",
+   "jumlah": 108.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "hewan",
+   "komoditas": "KERBAU",
+   "satuan": "ekor",
+   "jumlah": 56.0
+  },
+  {
+   "periode": "2026-10",
+   "pelabuhan": "Pelabuhan Jampea",
+   "arah": "muat",
+   "kategori": "hewan",
+   "komoditas": "SAPI",
+   "satuan": "ekor",
+   "jumlah": 79.0
   }
  ],
  "aroeppala_monthly": [
@@ -8529,6 +9162,30 @@
    "pnp_transit": 0,
    "total_pnp": 216,
    "bagasi_kg": 1094.0,
+   "kargo_kg": 0.0,
+   "pos_kg": 0.0
+  },
+  {
+   "periode": "2026-10",
+   "pesawat_datang": 1,
+   "pesawat_berangkat": 1,
+   "pnp_datang": 6,
+   "pnp_berangkat": 21,
+   "pnp_transit": 0,
+   "total_pnp": 27,
+   "bagasi_kg": 101.0,
+   "kargo_kg": 0.0,
+   "pos_kg": 0.0
+  },
+  {
+   "periode": "2026-11",
+   "pesawat_datang": 14,
+   "pesawat_berangkat": 14,
+   "pnp_datang": 430,
+   "pnp_berangkat": 471,
+   "pnp_transit": 0,
+   "total_pnp": 901,
+   "bagasi_kg": 5090.0,
    "kargo_kg": 0.0,
    "pos_kg": 0.0
   }
@@ -9478,84 +10135,84 @@
    "rlmt_gabungan": 1.61,
    "gpr": 1.78,
    "tpk_perubahan_poin": 2.23
+  },
+  {
+   "periode": "2026-10",
+   "jumlah_sampel": 43,
+   "malam_kamar_tersedia": 8583,
+   "malam_kamar_terpakai": 532,
+   "tpk": 6.2,
+   "malam_tempat_tidur_tersedia": 11808,
+   "tptt": 8.95,
+   "tamu_asing": 51,
+   "tamu_indonesia": 636,
+   "tamu_total": 687,
+   "persen_tamu_asing": 7.42,
+   "malam_tamu_asing": 114,
+   "malam_tamu_indonesia": 943,
+   "malam_tamu": 1057,
+   "rlmt_asing": 2.24,
+   "rlmt_indonesia": 1.48,
+   "rlmt_gabungan": 1.54,
+   "gpr": 1.99,
+   "tpk_perubahan_poin": 2.18
+  },
+  {
+   "periode": "2026-11",
+   "jumlah_sampel": 43,
+   "malam_kamar_tersedia": 8280,
+   "malam_kamar_terpakai": 848,
+   "tpk": 10.24,
+   "malam_tempat_tidur_tersedia": 11340,
+   "tptt": 14.76,
+   "tamu_asing": 56,
+   "tamu_indonesia": 889,
+   "tamu_total": 945,
+   "persen_tamu_asing": 5.93,
+   "malam_tamu_asing": 316,
+   "malam_tamu_indonesia": 1358,
+   "malam_tamu": 1674,
+   "rlmt_asing": 5.64,
+   "rlmt_indonesia": 1.53,
+   "rlmt_gabungan": 1.77,
+   "gpr": 1.97,
+   "tpk_perubahan_poin": 3.99
   }
  ],
  "pelayaran_stats": {
-  "total_log": 4374,
+  "total_log": 4685,
   "top_asal": [
    {
     "pelabuhan": "BIRA/TANAH BERU",
-    "kunjungan": 675
+    "kunjungan": 759
    },
    {
     "pelabuhan": "SELAYAR",
-    "kunjungan": 503
+    "kunjungan": 543
    },
    {
     "pelabuhan": "JAMPEA",
-    "kunjungan": 355
-   },
-   {
-    "pelabuhan": "BONERATE",
-    "kunjungan": 315
+    "kunjungan": 373
    },
    {
     "pelabuhan": "BULUKUMBA/LAPPE'E",
-    "kunjungan": 303
-   },
-   {
-    "pelabuhan": "JINATO",
-    "kunjungan": 282
-   },
-   {
-    "pelabuhan": "MAKASSAR",
-    "kunjungan": 226
-   },
-   {
-    "pelabuhan": "KAYUADI",
-    "kunjungan": 224
-   },
-   {
-    "pelabuhan": "KALAOTOA",
-    "kunjungan": 159
-   },
-   {
-    "pelabuhan": "LABUAN BAJO",
-    "kunjungan": 124
-   }
-  ],
-  "top_tujuan": [
-   {
-    "pelabuhan": "BIRA/TANAH BERU",
-    "kunjungan": 682
-   },
-   {
-    "pelabuhan": "SELAYAR",
-    "kunjungan": 443
-   },
-   {
-    "pelabuhan": "JAMPEA",
-    "kunjungan": 344
+    "kunjungan": 346
    },
    {
     "pelabuhan": "BONERATE",
-    "kunjungan": 324
-   },
-   {
-    "pelabuhan": "BULUKUMBA/LAPPE'E",
-    "kunjungan": 298
+    "kunjungan": 325
    },
    {
     "pelabuhan": "JINATO",
-    "kunjungan": 280
+    "kunjungan": 293
    },
    {
     "pelabuhan": "MAKASSAR",
-    "kunjungan": 268
+    "kunjungan": 253
    },
    {
     "pelabuhan": "KAYUADI",
-    "kunjungan": 205
+    "kunjungan": 230
    },
    {
     "pelabuhan": "KALAOTOA",
@@ -9563,7 +10220,49 @@
    },
    {
     "pelabuhan": "LABUAN BAJO",
-    "kunjungan": 121
+    "kunjungan": 128
+   }
+  ],
+  "top_tujuan": [
+   {
+    "pelabuhan": "BIRA/TANAH BERU",
+    "kunjungan": 765
+   },
+   {
+    "pelabuhan": "SELAYAR",
+    "kunjungan": 476
+   },
+   {
+    "pelabuhan": "JAMPEA",
+    "kunjungan": 364
+   },
+   {
+    "pelabuhan": "BULUKUMBA/LAPPE'E",
+    "kunjungan": 343
+   },
+   {
+    "pelabuhan": "BONERATE",
+    "kunjungan": 331
+   },
+   {
+    "pelabuhan": "MAKASSAR",
+    "kunjungan": 296
+   },
+   {
+    "pelabuhan": "JINATO",
+    "kunjungan": 287
+   },
+   {
+    "pelabuhan": "KAYUADI",
+    "kunjungan": 212
+   },
+   {
+    "pelabuhan": "KALAOTOA",
+    "kunjungan": 169
+   },
+   {
+    "pelabuhan": "LABUAN BAJO",
+    "kunjungan": 128
    }
   ],
   "top_tipe_kapal": [
@@ -9573,31 +10272,31 @@
    },
    {
     "tipe": "KLM",
-    "jumlah": 719
+    "jumlah": 775
    },
    {
     "tipe": "RO-RO FERRY",
-    "jumlah": 630
+    "jumlah": 732
    },
    {
     "tipe": "MOTORIZED SAILING / LAYAR MOTOR",
-    "jumlah": 382
+    "jumlah": 445
    },
    {
     "tipe": "PASSENGER",
-    "jumlah": 285
+    "jumlah": 294
    },
    {
     "tipe": "KAPAL PENUMPANG TRADISIONAL",
-    "jumlah": 43
+    "jumlah": 48
    },
    {
     "tipe": "KAPAL CARGO PENUMPANG",
-    "jumlah": 35
+    "jumlah": 40
    },
    {
     "tipe": "GENERAL CARGO",
-    "jumlah": 20
+    "jumlah": 26
    }
   ]
  }

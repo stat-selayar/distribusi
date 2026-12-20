@@ -5,6 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import datetime
+import glob
 
 import fitz
 import openpyxl
@@ -13,7 +14,8 @@ from build_datasets import (RAW_DIR, VHTS_PUB_2023_GLOB, VHTS_REKAP_GLOB, VHTS_T
                             jampea_records_from_rows, merge_hotel_records, read_vhts_pdf_2023, read_vhts_rekap,
                             jampea_rows_from_sheet, jampea_total_diffs, normalize_komoditas, parse_id_number,
                             parse_jampea_pdf, parse_jampea_words_pdf, parse_period_from_path, read_vhts_tpk, simopel_pdf_records,
-                            simopel_rows_from_boxes, simopel_total_diffs, solve_hotel_counts)
+                            simopel_port_name, simopel_records_from_rows, simopel_rows_from_boxes, simopel_total_diffs,
+                            simopel_vehicles_monthly, solve_hotel_counts)
 
 
 class ParsePeriodFromPathTest(unittest.TestCase):
@@ -281,6 +283,49 @@ class SimopelRowsFromBoxesTest(unittest.TestCase):
                 (0, 106, '2'), (1, 106, 'B'), (4, 106, '22'), (6, 106, '1/10/2026'), (8, 106, '2/10/2026')), self.EDGES)
 
 
+def simopel_row(**cols):
+    """A 42-cell SIMOPEL row with the given cells set."""
+    row = [None] * 42
+    for col, value in cols.items():
+        row[int(col[1:])] = value
+    return row
+
+
+class SimopelVehiclesTest(unittest.TestCase):
+    RECS = simopel_records_from_rows([
+        # Motorcycles, cars, trucks and UN (cargo carried on board, not a vehicle count), unloaded then loaded.
+        simopel_row(c1='BONTOHARU', c22=10, c23=13, c24=2, c25=111, c37=17, c38=5, c39=11, c40=110),
+        simopel_row(c1='AWU AWU', c22=1, c38=3),
+    ], 'Pelabuhan Pamatata', 2026, 3)
+
+    def test_vehicle_types_are_read_and_un_is_left_out(self):
+        r = self.RECS[0]
+        self.assertEqual((r['motor_turun'], r['mobil_turun'], r['truk_turun']), (10, 13, 2))
+        self.assertEqual((r['motor_naik'], r['mobil_naik'], r['truk_naik']), (17, 5, 11))
+
+    def test_monthly_totals_skip_ports_without_vehicle_columns(self):
+        jampea = {'pelabuhan': 'Pelabuhan Jampea', 'tahun': 2026, 'bulan': 3, 'motor_turun': ''}
+        self.assertEqual(simopel_vehicles_monthly(self.RECS + [jampea]), [
+            {'periode': '2026-03', 'kode_simpul': 'PMT', 'motor': 28, 'mobil': 21, 'truk': 13, 'total': 62}])
+
+
+SIMOPEL_XLSX = sorted(glob.glob(os.path.join(RAW_DIR, 'Benteng/2026/*.xlsx')))
+
+
+@unittest.skipUnless(SIMOPEL_XLSX, 'raw data not available')
+class SimopelVehiclesRealFileTest(unittest.TestCase):
+    def test_excel_vehicles_match_report_recap(self):
+        for path in SIMOPEL_XLSX:
+            wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+            for name in wb.sheetnames:
+                rows = list(wb[name].iter_rows(values_only=True))
+                recap = {r[6]: r[9] for r in rows if len(r) > 9 and r[6] in ('MOTOR', 'MOBIL', 'TRUK')}
+                recs = simopel_records_from_rows(rows[11:], simopel_port_name(name), 2026, 1)
+                with self.subTest(file=os.path.basename(path), port=name):
+                    self.assertEqual({k.upper(): sum(r[f'{k}_turun'] + r[f'{k}_naik'] for r in recs)
+                                      for k in ('motor', 'mobil', 'truk')}, recap)
+
+
 SIMOPEL_OCT_PDF = os.path.join(RAW_DIR, 'Benteng/2026/2026_10_SIMOPEL OKTOBER 2026.pdf')
 
 
@@ -304,6 +349,12 @@ class SimopelPdfRealFileTest(unittest.TestCase):
         self.assertEqual(sum(r['barang_bongkar_ton'] for r in benteng), 472 + 467 + 2369)
         self.assertEqual(sum(r['barang_muat_ton'] for r in benteng), 467 + 143 + 236 + 3)
         self.assertEqual(simopel_total_diffs(self.recs, self.totals), [])
+
+    def test_vehicles_match_report_totals(self):
+        pamatata = self.port('Pelabuhan Pamatata')
+        self.assertEqual([sum(r[f] for r in pamatata) for f in ('motor_turun', 'mobil_turun', 'truk_turun')],
+                         [1547, 1051, 603])
+        self.assertEqual(self.totals['Pelabuhan Pamatata']['truk_naik'], 664)
 
     def test_cargo_continues_across_page_break(self):
         # The last vessel on page 2 loads LPG and PIPA there, and SEPEDA 1 at the top of page 3.

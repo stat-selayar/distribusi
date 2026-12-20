@@ -603,6 +603,12 @@ def simopel_port_name(text):
     return 'Pelabuhan Pamatata' if 'PAMATATA' in text else 'Pelabuhan Pattumbukang'
 
 
+# Vehicle columns of the Excel layout. The UN column next to each trio is left out: it does not count vehicles
+# (it stays 1 for dozens of motorcycles at Pattumbukang and exceeds 200 on single Pamatata crossings).
+SIMOPEL_VEHICLE_COLS = {'motor_turun': 22, 'mobil_turun': 23, 'truk_turun': 24,
+                        'motor_naik': 37, 'mobil_naik': 38, 'truk_naik': 39}
+
+
 def simopel_records_from_rows(rows, pelabuhan, tahun, bulan):
     """Ship-visit records from the body rows (42 cells) of one port's SIMOPEL table."""
     records = []
@@ -640,6 +646,8 @@ def simopel_records_from_rows(rows, pelabuhan, tahun, bulan):
                 'jenis_barang_muat': [],
                 'hewan_turun_ekor': int(r[21]) if len(r) > 21 and isinstance(r[21], (int, float)) else 0,
                 'hewan_naik_ekor': int(r[36]) if len(r) > 36 and isinstance(r[36], (int, float)) else 0,
+                **{field: int(r[c]) if len(r) > c and isinstance(r[c], (int, float)) else 0
+                   for field, c in SIMOPEL_VEHICLE_COLS.items()},
             }
 
             # Cek barang di baris utama
@@ -683,7 +691,8 @@ SIMOPEL_LINE_HEIGHT = 6.0
 # Fields compared with the table's total row, and the PDF columns whose totals add up to them.
 SIMOPEL_TOTAL_COLS = {'gt': [4], 'barang_bongkar_ton': [11, 13, 15, 17], 'penumpang_turun': [18],
                       'hewan_turun_ekor': [20], 'barang_muat_ton': [26, 28, 30, 32], 'penumpang_naik': [33],
-                      'hewan_naik_ekor': [35]}
+                      'hewan_naik_ekor': [35],
+                      **{field: [c - 1] for field, c in SIMOPEL_VEHICLE_COLS.items()}}
 
 
 def parse_simopel_number(s):
@@ -884,8 +893,11 @@ def process_ship_logs():
     for rec in records:
         rec['jenis_barang_bongkar'] = "; ".join(filter(None, rec['jenis_barang_bongkar']))
         rec['jenis_barang_muat'] = "; ".join(filter(None, rec['jenis_barang_muat']))
-        rec.setdefault('wilker', '')
-        rec.setdefault('jenis_pelayaran', '')
+        # Same key order for every record: the Excel export writes values by position.
+        for field in SIMOPEL_VEHICLE_COLS:
+            rec.setdefault(field, '')
+        rec['wilker'] = rec.pop('wilker', '')
+        rec['jenis_pelayaran'] = rec.pop('jenis_pelayaran', '')
         for m in rec.pop('muatan', []):
             komoditas_rows.append({
                 'pelabuhan': rec['pelabuhan'],
@@ -1223,6 +1235,29 @@ def process_hotel():
 # -------------------------------------------------------------
 # 5. REKAP BULANAN MAKRO WAKTU (FACT_REKAP_BULANAN)
 # -------------------------------------------------------------
+# Port names in the ship log -> node code
+PORT_CODES = {
+    'Pelabuhan Benteng': 'BTG',
+    'Pelabuhan Pamatata': 'PMT',
+    'Pelabuhan Jampea': 'JMP',
+    'Pelabuhan Pattumbukang': 'PTB'
+}
+
+
+def simopel_vehicles_monthly(ship_records):
+    """Vehicles per month, port and type (unloaded + loaded) for the ports whose reports have vehicle columns."""
+    monthly = {}
+    for r in ship_records:
+        if r['motor_turun'] == '':
+            continue
+        item = monthly.setdefault((f"{r['tahun']}-{r['bulan']:02d}", PORT_CODES[r['pelabuhan']]),
+                                  {'motor': 0, 'mobil': 0, 'truk': 0})
+        for jenis in item:
+            item[jenis] += r[f'{jenis}_turun'] + r[f'{jenis}_naik']
+    return [{'periode': periode, 'kode_simpul': kode, **item, 'total': sum(item.values())}
+            for (periode, kode), item in sorted(monthly.items())]
+
+
 def build_fact_rekap(pamatata_records, aroeppala_records, ship_records):
     monthly_data = {}
 
@@ -1276,14 +1311,8 @@ def build_fact_rekap(pamatata_records, aroeppala_records, ship_records):
         item['barang_muat_ton'] += round((r['bagasi_berangkat_kg'] + r['kargo_berangkat_kg']) / 1000.0, 3)
 
     # 3. Agregat dari ship log records (Benteng, Jampea, Pattumbukan, Pamatata 2026)
-    simpul_map = {
-        'Pelabuhan Benteng': 'BTG',
-        'Pelabuhan Pamatata': 'PMT',
-        'Pelabuhan Jampea': 'JMP',
-        'Pelabuhan Pattumbukang': 'PTB'
-    }
     for r in ship_records:
-        kode = simpul_map.get(r['pelabuhan'], 'BTG')
+        kode = PORT_CODES.get(r['pelabuhan'], 'BTG')
         k = get_key(r['tahun'], r['bulan'], kode)
         if k not in monthly_data:
             monthly_data[k] = {
@@ -1304,6 +1333,8 @@ def build_fact_rekap(pamatata_records, aroeppala_records, ship_records):
         item['barang_muat_ton'] += r['barang_muat_ton']
         item['hewan_bongkar_ekor'] += r['hewan_turun_ekor']
         item['hewan_muat_ekor'] += r['hewan_naik_ekor']
+        for arah in ('turun', 'naik'):
+            item[f'kendaraan_{arah}'] += sum(r[f'{jenis}_{arah}'] or 0 for jenis in ('motor', 'mobil', 'truk'))
 
     # 4. Rekap Bulanan Benteng 2025 (dari ringkasan resmi OCR)
     benteng_2025_totals = {
@@ -1483,6 +1514,7 @@ def export_json(dim_simpul, fact_rekap, pamatata_rows, aroeppala_rows, ship_rows
         'dim_simpul': dim_simpul,
         'rekap_bulanan': fact_rekap,
         'pamatata_monthly': pamatata_monthly,
+        'kendaraan_simopel': simopel_vehicles_monthly(ship_rows),
         'komoditas_bulanan': [
             {'periode': k[0], 'pelabuhan': k[1], 'arah': k[2], 'kategori': k[3], 'komoditas': k[4],
              'satuan': k[5], 'jumlah': round(v, 3)}

@@ -56,6 +56,12 @@
   --c-wni: #2a78d6;
   --c-wna: #eb6834;
   --c-ref: #9aa1ac;
+  --c-all: #55798a;
+
+  /* Header: deep sea with chart-paper land, as on a nautical chart */
+  --sea: #0c3a48;
+  --land: #e4d7b4;
+  --land-edge: #b9a878;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -88,6 +94,11 @@
   --c-wni: #3987e5;
   --c-wna: #d95926;
   --c-ref: #5d6470;
+  --c-all: #6f95a6;
+
+  --sea: #0b2a35;
+  --land: #b7ab8b;
+  --land-edge: #8d8262;
 
   --shadow: none;
 }
@@ -114,7 +125,34 @@ button { font: inherit; color: inherit; }
   padding: 0 32px 64px;
 }
 
-.num, .kpi .value, table { font-variant-numeric: tabular-nums; }
+.num, .fig .value, table { font-variant-numeric: tabular-nums; }
+
+/* Header band. It redefines the palette, so every control inside follows. */
+.hero {
+  --line: rgba(233, 243, 245, 0.14);
+  --line-strong: rgba(233, 243, 245, 0.28);
+  --raised: rgba(233, 243, 245, 0.1);
+  --card: rgba(233, 243, 245, 0.2);
+  --text: #f3f8f8;
+  --text-2: #c6d8dc;
+  --muted: #a5bfc6;
+  --accent: #f0c368;
+  --shadow: none;
+  --c-pmt: #4a98f2;
+  --c-btg: #f07a45;
+  --c-jmp: #2fc48c;
+  --c-ptb: #f2b01e;
+  --c-aro: #ee8db0;
+  background: var(--sea);
+  color: var(--text);
+}
+.hero .wrap { padding-bottom: 48px; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  gap: 24px 64px;
+  align-items: center;
+}
 
 /* Top bar */
 .topbar {
@@ -147,8 +185,8 @@ button { font: inherit; color: inherit; }
 /* Header */
 header { padding-top: 40px; }
 h1 {
-  font-size: 32px;
-  line-height: 1.15;
+  font-size: 44px;
+  line-height: 1.1;
   font-weight: 500;
   letter-spacing: -0.01em;
   max-width: 24ch;
@@ -250,23 +288,93 @@ h2 {
 .card .cs { margin: 2px 0 12px; color: var(--muted); font-size: 13px; }
 .note { margin-top: 12px; color: var(--muted); font-size: 13px; }
 
-/* Stat cards */
-.kpis {
+/* Key figures: one leads, the rest follow below a hairline */
+.figs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px 32px;
 }
-.kpi { padding: 20px; }
-.kpi .label { color: var(--text-2); font-size: 14px; }
-.kpi .value {
-  margin: 8px 0 4px;
-  font-size: 30px;
-  line-height: 1.1;
+.fig .label { color: var(--text-2); font-size: 14px; }
+.fig .value {
+  margin: 4px 0;
+  font-size: 26px;
+  line-height: 1.15;
   font-weight: 500;
   letter-spacing: -0.01em;
 }
-.kpi .value small { font-size: 16px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
-.kpi .sub { color: var(--muted); font-size: 13px; }
+.fig .value small { font-size: 16px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
+.fig .sub { color: var(--muted); font-size: 13px; }
+.fig.lead-fig {
+  grid-column: 1 / -1;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.fig.lead-fig .value { font-size: 64px; line-height: 1; letter-spacing: -0.02em; margin: 8px 0; }
+
+/* Island map. Nodes are sized in container units so they shrink with the map. */
+.map-canvas { position: relative; container-type: inline-size; }
+.map-canvas svg { display: block; width: 100%; height: auto; }
+.map-canvas .shoal { fill: none; stroke: #fff; stroke-opacity: 0.07; stroke-linejoin: round; }
+.map-canvas .land { fill: var(--land); stroke: var(--land-edge); stroke-width: 1.5; stroke-linejoin: round; }
+.map-canvas .grat { stroke: var(--line); stroke-width: 1.5; }
+.map-canvas text { fill: var(--muted); font-family: var(--font-mono); font-size: 21px; }
+.map-node {
+  --size: max(10px, calc(var(--d) * 1cqw));
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translate(calc(var(--size) / -2), -50%);
+}
+.map-node.left { flex-direction: row-reverse; transform: translate(calc(-100% + var(--size) / 2), -50%); }
+.map-node .bubble {
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  transition: box-shadow 150ms var(--ease);
+}
+.map-node:hover .bubble { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35); }
+.map-node[aria-pressed="true"] .bubble { box-shadow: 0 0 0 3px var(--accent); }
+.map-node .nm { font-weight: 500; }
+.map-node .ct { color: var(--text-2); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 400; }
+/* Aroeppala sits on the west coast: a leader carries its label across the island */
+.map-node.lead-line .bubble + span { display: flex; align-items: center; gap: 4px; }
+.map-node.lead-line .bubble + span::before {
+  content: "";
+  width: 6.5cqw;
+  margin-right: 4px;
+  margin-left: -8px;
+  border-top: 1px solid var(--sea);
+}
+figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
+
+/* Occupancy calendar */
+.cal { table-layout: fixed; font-size: 13px; border-collapse: separate; border-spacing: 3px; }
+.cal th, .cal td { position: static; padding: 0; border: 0; background: none; text-align: center; white-space: nowrap; }
+.cal thead th { padding-bottom: 4px; color: var(--muted); font-family: var(--font-mono); font-size: 11px; font-weight: 400; line-height: 1; }
+.cal th:first-child { width: 44px; padding-left: 0; text-align: left; }
+.cal tbody th { color: var(--text-2); font-weight: 400; }
+.cal tbody tr.now th { color: var(--accent); font-weight: 500; }
+.cal th:last-child, .cal td:last-child { padding-right: 0; }
+.cal td { height: 52px; border-radius: 4px; }
+.cal tbody tr:hover td { background: none; }
+.cal tbody tr td.has, .cal tbody tr:hover td.has { background: var(--fill); color: var(--ink); }
+.cal td.none { border: 1px dashed var(--line-strong); }
+.cal .d0 { display: none; }
+.cal-title { font-size: 17px; font-weight: 500; }
+.cal-sub { margin: 4px 0 12px; color: var(--text-2); font-size: 14px; }
 
 /* Five nodes as logbook rows */
 .nodes { overflow: hidden; }
@@ -298,6 +406,8 @@ h2 {
 }
 .node .mode { margin-left: 16px; color: var(--muted); font-size: 13px; }
 .node .desc { color: var(--text-2); font-size: 14px; }
+.node .share { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.node .share i { display: block; height: 100%; margin-left: auto; background: var(--c); border-radius: 2px; }
 .node .total { font-size: 20px; font-weight: 500; line-height: 1.2; }
 .node .unit { color: var(--muted); font-size: 12px; }
 .node .missing { margin-top: 6px; color: var(--muted); font-size: 12px; }
@@ -355,18 +465,6 @@ h2 {
 #kom .chart-box { height: 320px; }
 #kom .seg { margin-bottom: 16px; }
 
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
-  height: 280px;
-  max-width: 36ch;
-  margin: 0 auto;
-  color: var(--text-2);
-  font-size: 14px;
-}
 .link-btn {
   border: 0;
   background: none;
@@ -377,6 +475,7 @@ h2 {
   text-underline-offset: 2px;
   cursor: pointer;
 }
+.focus-bar { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; font-size: 14px; }
 
 details { margin-top: 16px; }
 summary {
@@ -476,21 +575,27 @@ td.empty { padding: 32px 20px; color: var(--muted); text-align: center; }
 .notes li::marker { color: var(--muted); }
 .notes strong { color: var(--text); font-weight: 500; }
 
-.downloads {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  list-style: none;
+/* Notes and downloads side by side */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 0 64px;
+  align-items: start;
 }
+.closing h2 { margin-bottom: 12px; }
+.downloads { list-style: none; border-top: 1px solid var(--line); }
+.downloads li { border-bottom: 1px solid var(--line); }
 .downloads a {
-  display: inline-flex;
+  display: flex;
   align-items: baseline;
-  gap: 6px;
-  min-height: 32px;
-  padding: 6px 0;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
 }
+.downloads a:hover { text-decoration: underline; }
 .downloads .ext { color: var(--muted); font-family: var(--font-mono); font-size: 12px; font-weight: 400; }
 
 footer {
@@ -502,6 +607,13 @@ footer {
 }
 footer p + p { margin-top: 4px; }
 footer a { color: inherit; }
+
+@media (max-width: 1000px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-fig { width: 100%; max-width: 500px; }
+  .map-canvas { margin-left: 32px; }
+  .closing { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 880px) {
   .node {
@@ -518,19 +630,31 @@ footer a { color: inherit; }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px 48px; }
   header { padding-top: 24px; }
-  h1 { font-size: 26px; }
+  .hero .wrap { padding-bottom: 32px; }
+  h1 { font-size: 30px; }
   .lead { font-size: 15px; }
   h2 { margin-top: 40px; font-size: 18px; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .chart-box, .chart-box.main { height: 260px; }
   #kom .chart-box { height: 300px; }
-  .empty-state { height: auto; padding: 32px 0; }
   .quiet-btn .label { display: none; }
-  .kpi .value { font-size: 26px; }
+  .fig .value { font-size: 22px; }
+  .fig.lead-fig .value { font-size: 48px; }
+  .figs { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 16px 20px; }
+  .map-canvas text { display: none; }
+  .map-node, .map-node .ct { font-size: 13px; }
+  .map-node.left { text-align: right; }
+  .map-node.left .ct { display: block; }
+  .cal { border-spacing: 2px; font-size: 12px; }
+  .cal th:first-child { width: 34px; }
+  .cal td { height: 36px; }
+  .cal .d1 { display: none; }
+  .cal .d0 { display: inline; }
 }
 </style>
 </head>
 <body>
+<div class="hero">
 <div class="wrap">
 
   <nav class="topbar" aria-label="Navigasi utama">
@@ -551,24 +675,52 @@ footer a { color: inherit; }
     </div>
   </nav>
 
+  <div class="hero-grid">
+  <div>
   <header>
     <h1>Transportasi &amp; Pariwisata Kepulauan Selayar</h1>
-    <p class="lead">Berapa banyak orang, barang, dan kendaraan yang keluar-masuk Selayar lewat pelabuhan dan bandara, dan seberapa penuh hotelnya, 2024–2026.</p>
+    <p class="lead">Berapa banyak orang, barang, dan kendaraan yang keluar-masuk Selayar lewat pelabuhan dan bandara, dan seberapa penuh hotelnya, 2023–2026.</p>
     <nav class="tabs" role="tablist" aria-label="Topik">
-      <button type="button" role="tab" id="tab-transportasi" aria-selected="true" aria-controls="view-transportasi">Transportasi</button>
-      <button type="button" role="tab" id="tab-hotel" aria-selected="false" aria-controls="view-hotel">Hotel &amp; pariwisata</button>
+      <button type="button" role="tab" id="tab-transportasi" aria-selected="true" aria-controls="hero-transportasi view-transportasi">Transportasi</button>
+      <button type="button" role="tab" id="tab-hotel" aria-selected="false" aria-controls="hero-hotel view-hotel">Hotel &amp; pariwisata</button>
     </nav>
   </header>
+    <div id="hero-transportasi">
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Pilih tahun" id="year-seg"></div>
+        <span class="meta" id="updated"></span>
+      </div>
 
-  <main>
-    <div id="view-hotel" role="tabpanel" aria-labelledby="tab-hotel" hidden>
+      <section class="figs" id="kpis" aria-label="Ringkasan transportasi"></section>
+    </div>
+    <div id="hero-hotel" hidden>
       <div class="toolbar">
         <div class="seg" role="group" aria-label="Pilih tahun" id="hotel-year-seg"></div>
         <span class="meta">Survei VHTS · 39–43 akomodasi sampel</span>
       </div>
 
-      <section class="kpis" id="hotel-kpis" aria-label="Ringkasan hotel"></section>
+      <section class="figs" id="hotel-kpis" aria-label="Ringkasan hotel"></section>
+    </div>
+  </div>
 
+  <figure class="hero-fig" id="map-fig" hidden>
+    <div class="map-canvas" id="map"></div>
+    <figcaption>Besar titik mengikuti jumlah penumpang <span id="map-year"></span>. Pilih titik untuk menyorot simpulnya di grafik bulanan. Garis pantai © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">kontributor OpenStreetMap</a>.</figcaption>
+  </figure>
+  <figure class="hero-fig" id="cal-fig" hidden>
+    <p class="cal-title" id="cal-title">Kalender hunian kamar</p>
+    <p class="cal-sub" id="cal-sub"></p>
+    <table class="cal" aria-labelledby="cal-title" id="cal"></table>
+    <figcaption>TPK per bulan dalam persen; makin terisi, makin terang. Kotak putus-putus: belum ada data.</figcaption>
+  </figure>
+  </div>
+
+</div>
+</div>
+
+<div class="wrap">
+  <main>
+    <div id="view-hotel" role="tabpanel" aria-labelledby="tab-hotel" hidden>
       <h2>Tingkat penghunian kamar (TPK) per bulan</h2>
       <p class="hint">Persentase malam kamar yang terisi dari seluruh malam kamar yang tersedia di akomodasi sampel. Garis abu-abu di grafik TPK, MKTJ, TPTT, dan tamu per kamar: bulan yang sama tahun sebelumnya.</p>
       <div class="card pad">
@@ -642,30 +794,29 @@ footer a { color: inherit; }
         </table>
       </div>
 
+      <div class="closing">
+      <section>
       <h2>Cara membaca &amp; catatan data</h2>
       <ul class="notes">
         <li><strong>Sumber</strong>: Survei VHTS (Volume Hotel dan Tempat Usaha Akomodasi Lainnya) BPS Kabupaten Kepulauan Selayar, 39–43 hotel bintang dan nonbintang sampel. Angka 2023 bersumber dari publikasi resmi Statistik Perhotelan dan Akomodasi Lainnya Kabupaten Kepulauan Selayar 2023. Angka ini gambaran akomodasi sampel, bukan jumlah seluruh tamu di Selayar.</li>
         <li><strong>TPK</strong> = malam kamar terisi ÷ malam kamar tersedia. <strong>TPK vs tahun lalu</strong> = TPK dikurangi TPK bulan yang sama tahun sebelumnya, dalam poin persen; tanda + berarti naik. <strong>MKTJ</strong> = malam kamar terisi/terjual. <strong>TPTT</strong> = malam tamu ÷ malam tempat tidur tersedia. <strong>Tamu asing (%)</strong> = tamu asing ÷ semua tamu yang check-in. <strong>Tamu per kamar</strong> (GPR) = malam tamu ÷ malam kamar terisi. <strong>Lama menginap</strong> = malam tamu ÷ tamu yang check-in, untuk semua tamu dan per asal (Indonesia, asing).</li>
         <li><strong>Angka olahan BPS Kabupaten</strong>: untuk beberapa bulan bisa berbeda dengan angka yang dikirim ke BPS Provinsi atau dimuat di publikasi Daerah Dalam Angka.</li>
         <li><strong>TPK dan tamu per kamar tidak dipisah menurut asal tamu</strong>: survei mencatat kamar terisi tanpa membedakan tamu Indonesia dan asing.</li>
+        <li><strong>November 2026 masih sementara</strong>: periode survei baru ditutup 31 Desember 2026, jadi angkanya bisa direvisi.</li>
         <li><strong>Bulan kosong</strong> berarti hasil survei belum diolah.</li>
       </ul>
-
+      </section>
+      <section>
       <h2>Unduh data</h2>
       <ul class="downloads">
         <li><a href="data_bersih/fact_hotel_bulanan.xlsx" download>Hotel per bulan <span class="ext">.xlsx</span></a></li>
         <li><a href="data_bersih/fact_hotel_bulanan.csv" download>Hotel per bulan <span class="ext">.csv</span></a></li>
       </ul>
+      </section>
+      </div>
     </div>
 
     <div id="view-transportasi" role="tabpanel" aria-labelledby="tab-transportasi">
-      <div class="toolbar">
-        <div class="seg" role="group" aria-label="Pilih tahun" id="year-seg"></div>
-        <span class="meta" id="updated"></span>
-      </div>
-
-      <section class="kpis" id="kpis" aria-label="Ringkasan transportasi"></section>
-
       <h2>Lima simpul transportasi</h2>
       <p class="hint">Pelabuhan dan bandara yang datanya dipantau. Angka mengikuti tahun yang dipilih; kotak menunjukkan bulan yang laporannya sudah masuk.</p>
       <section class="card nodes" id="nodes" aria-label="Simpul transportasi"></section>
@@ -677,20 +828,17 @@ footer a { color: inherit; }
 
       <h2>Penumpang per bulan</h2>
       <p class="hint">Penumpang naik + turun. Klik nama di legenda untuk menyembunyikan simpul. Garis putus-putus: rekap ringkasan yang belum diverifikasi. Celah: bulan tanpa data.</p>
-      <div class="card pad">
+      <div class="card pad" id="trend-card">
+        <p class="focus-bar" id="focus-bar" hidden><span id="focus-text" role="status"></span><button type="button" class="link-btn" id="focus-clear">Tampilkan semua simpul</button></p>
         <div class="chart-box main"><canvas id="trend" role="img" aria-label="Grafik garis jumlah penumpang per bulan per simpul"></canvas></div>
       </div>
 
       <div class="two pair">
         <div>
           <h2>Kendaraan di ferry Pamatata</h2>
-          <p class="hint">Total kendaraan yang menyeberang Bira–Pamatata.</p>
+          <p class="hint" id="vehicles-hint"></p>
           <div class="card pad">
-            <div class="chart-box" id="vehicles-box"><canvas id="vehicles" role="img" aria-label="Grafik batang jenis kendaraan ferry"></canvas></div>
-            <div class="empty-state" id="vehicles-empty" hidden>
-              <p>Laporan SIMOPEL Pamatata 2026 tidak memuat kendaraan. Rincian per golongan hanya ada di log harian 2025.</p>
-              <button type="button" class="link-btn" id="btnSwitch2025">Lihat 2025</button>
-            </div>
+            <div class="chart-box"><canvas id="vehicles" role="img" aria-label="Grafik batang jenis kendaraan ferry"></canvas></div>
           </div>
         </div>
         <div>
@@ -760,17 +908,20 @@ footer a { color: inherit; }
         </table>
       </div>
 
+      <div class="closing">
+      <section>
       <h2>Cara membaca &amp; catatan data</h2>
       <ul class="notes">
         <li><strong>Penumpang</strong> = naik + turun. Penumpang transit (yang hanya singgah) tidak dihitung agar tidak ganda.</li>
         <li><strong>Kedatangan</strong> = jumlah kapal atau pesawat yang tiba. Untuk ferry Pamatata, satu kedatangan = satu pelayaran.</li>
         <li><strong>Barang (tonase)</strong> hanya ditampilkan untuk Jampea, karena angka per kapalnya sudah dicocokkan dengan baris JUMLAH TOTAL tiap laporan. Tonase simpul lain belum lolos pengecekan (banyak bulan bernilai 0 atau melonjak tidak wajar), tetapi datanya tetap ada di file unduhan.</li>
-        <li><strong>Barang Jampea</strong>: laporan mencampur ton dan m³ dalam satu kolom, jadi totalnya perkiraan kasar berat/volume. Maret dan April 2026 belum ada (laporan terpotong dan hasil pindaian). Dua muatan MITRA SINDO 20 di November 2025 tertulis dalam kg dan sudah dibagi 1.000.</li>
+        <li><strong>Barang Jampea</strong>: laporan mencampur ton dan m³ dalam satu kolom, jadi totalnya perkiraan kasar berat/volume. Maret dan April 2026 belum ada (laporan terpotong dan hasil pindaian). Untuk Juni, September, dan Oktober 2026, JUMLAH TOTAL laporan berbeda dari jumlah baris per kapalnya; yang dipakai jumlah per kapal. Dua muatan MITRA SINDO 20 di November 2025 tertulis dalam kg dan sudah dibagi 1.000.</li>
         <li><strong>Benteng 2025</strong> berasal dari rekap ringkasan, bukan log per kapal. Jumlah kedatangannya tidak tersedia (tampil &ldquo;–&rdquo; dan tidak dijumlahkan), dan angka Januari 2025 (penumpang naik 18.947, sekitar 10× bulan lain) masih perlu dicek ke laporan asli.</li>
-        <li><strong>Pamatata</strong>: 2025 dari log harian ferry (lengkap dengan kendaraan); 2026 dari laporan SIMOPEL tanpa data kendaraan. Perbandingan antartahun sebaiknya hati-hati.</li>
-        <li><strong>Bulan kosong</strong> berarti laporan belum ada atau belum terbaca, bukan berarti tidak ada aktivitas.</li>
+        <li><strong>Pamatata</strong>: 2025 dari log harian ferry (lengkap dengan kendaraan); 2026 dari laporan SIMOPEL, yang data kendaraannya belum diolah. Perbandingan antartahun sebaiknya hati-hati.</li>
+        <li><strong>Bulan kosong</strong> berarti laporan belum ada atau belum terbaca, bukan berarti tidak ada aktivitas. Pengecualian: Pattumbukang Oktober 2026, laporannya ada dan isinya nihil.</li>
       </ul>
-
+      </section>
+      <section>
       <h2>Unduh data</h2>
       <ul class="downloads">
         <li><a href="data_bersih/master_transportasi_selayar.xlsx" download>Excel lengkap <span class="ext">.xlsx</span></a></li>
@@ -780,6 +931,8 @@ footer a { color: inherit; }
         <li><a href="data_bersih/fact_log_pelayaran.csv" download>Log pelayaran <span class="ext">.csv</span></a></li>
         <li><a href="data_bersih/fact_muatan_komoditas.csv" download>Muatan per komoditas Jampea <span class="ext">.csv</span></a></li>
       </ul>
+      </section>
+      </div>
     </div>
   </main>
 
@@ -806,7 +959,8 @@ const fmt2 = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumF
 const fmt2Signed = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 let DATA = null;
-let state = { year: 'all', node: 'all', arah: 'bongkar', hotelYear: 'all', hotelTableYear: 'all' };
+let state = { year: 'all', node: 'all', arah: 'bongkar', hotelYear: 'all', hotelTableYear: 'all', focus: null };
+let PETA = null;
 const latestYear = years => years[years.length - 1] ?? 'all';
 const charts = {};
 
@@ -840,8 +994,9 @@ const themeLabel = document.getElementById('themeLabel');
 function updateThemeUI(isDark) {
   if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
   else document.documentElement.removeAttribute('data-theme');
-  sunIcon.hidden = isDark;
-  moonIcon.hidden = !isDark;
+  // SVG elements have no .hidden property, only the attribute.
+  sunIcon.toggleAttribute('hidden', isDark);
+  moonIcon.toggleAttribute('hidden', !isDark);
   themeLabel.textContent = isDark ? 'Gelap' : 'Terang';
   themeToggle.setAttribute('aria-label', isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
 }
@@ -963,10 +1118,11 @@ function init(data) {
     renderKomoditas();
   });
 
-  document.getElementById('btnSwitch2025').addEventListener('click', () => {
-    state.year = '2025';
-    render();
+  document.getElementById('map').addEventListener('click', e => {
+    const b = e.target.closest('.map-node');
+    if (b) setFocus(state.focus === b.dataset.node ? null : b.dataset.node);
   });
+  document.getElementById('focus-clear').addEventListener('click', () => setFocus(null));
 
   const hotelYears = [...new Set(DATA.hotel_bulanan.map(r => r.periode.slice(0, 4)))].sort();
   state.hotelYear = latestYear(hotelYears);
@@ -996,6 +1152,10 @@ function init(data) {
     document.getElementById('tab-hotel').setAttribute('aria-selected', String(hotel));
     document.getElementById('view-transportasi').hidden = hotel;
     document.getElementById('view-hotel').hidden = !hotel;
+    document.getElementById('hero-transportasi').hidden = hotel;
+    document.getElementById('hero-hotel').hidden = !hotel;
+    document.getElementById('map-fig').hidden = hotel || !PETA;
+    document.getElementById('cal-fig').hidden = !hotel;
     hotel ? renderHotel() : render();
   });
 
@@ -1006,6 +1166,7 @@ function render() {
   document.querySelectorAll('#year-seg button').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.year === state.year)));
   renderKpis();
+  renderMap();
   renderNodes();
   renderTrend();
   renderVehicles();
@@ -1014,23 +1175,82 @@ function render() {
   renderTable();
 }
 
-function kpiCards(items) {
-  return items.map(([l, v, s]) =>
-    `<div class="card kpi"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join('');
+// The first item leads in large type.
+function figures(items) {
+  return items.map(([l, v, s], i) =>
+    `<div class="fig${i ? '' : ' lead-fig'}"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join('');
+}
+
+// Vehicle counts for the selected year or, when its reports carry none, for the latest year that has them.
+function vehicleRows() {
+  const all = DATA.pamatata_monthly.filter(r => r.total_kend > 0);
+  const years = [...new Set(all.map(r => r.periode.slice(0, 4)))].sort();
+  if (state.year === 'all') return { rows: all, year: years.length > 1 ? `${years[0]}–${latestYear(years)}` : years[0], fallback: false };
+  const year = years.includes(state.year) ? state.year : latestYear(years);
+  return { rows: all.filter(r => r.periode.startsWith(year)), year, fallback: year !== state.year };
 }
 
 function renderKpis() {
   const rows = DATA.rekap_bulanan.filter(inYear);
   const penumpang = rows.reduce((a, r) => a + pax(r), 0);
   const kedatangan = rows.filter(r => !isSummary(r)).reduce((a, r) => a + r.kunjungan_datang, 0);
-  const kendaraan = DATA.pamatata_monthly.filter(r => state.year === 'all' || r.periode.startsWith(state.year))
-    .reduce((a, r) => a + r.total_kend, 0);
+  const vehicles = vehicleRows();
+  const kendaraan = vehicles.rows.reduce((a, r) => a + r.total_kend, 0);
+  const periods = rows.map(r => r.periode).sort();
+  const span = periods.length ? `, ${monthLabel(periods[0])} – ${monthLabel(periods[periods.length - 1])}` : '';
 
-  document.getElementById('kpis').innerHTML = kpiCards([
-    ['Penumpang', fmt.format(penumpang), 'Naik + turun di lima simpul'],
+  document.getElementById('kpis').innerHTML = figures([
+    ['Penumpang', fmt.format(penumpang), `Naik + turun di lima simpul${span}`],
     ['Kedatangan', fmt.format(kedatangan), 'Kapal, ferry, dan pesawat yang tiba'],
-    ['Kendaraan ferry', kendaraan ? fmt.format(kendaraan) : '–', kendaraan ? 'Menyeberang lewat Pamatata' : 'Data kendaraan hanya ada untuk 2025'],
+    [`Kendaraan ferry ${vehicles.year}`, kendaraan ? fmt.format(kendaraan) : '–',
+      vehicles.fallback ? `Lewat Pamatata; data ${state.year} belum diolah` : 'Menyeberang lewat Pamatata'],
   ]);
+}
+
+// Label placement where the default (right) would cover land or another label.
+const MAP_LABEL = { BTG: 'left', JMP: 'left', ARO: 'lead-line' };
+
+function project(lon, lat) {
+  const { lon_min, lon_max, lat_min, lat_max } = PETA.bounds;
+  return [(lon - lon_min) / (lon_max - lon_min) * 100, (lat_max - lat) / (lat_max - lat_min) * 100];
+}
+
+function renderMap() {
+  if (!PETA) return;
+  const { width: w, height: h, path } = PETA;
+  const lats = [-6, -6.5, -7], lons = [120.5, 121, 121.5];
+  const deg = v => fmt.format(Math.abs(v)) + '°';
+  const grid = lats.map(v => { const y = project(0, v)[1] / 100 * h; return `<path class="grat" d="M0 ${y}H${w}"/><text x="${w}" y="${y - 8}" text-anchor="end">${deg(v)} LS</text>`; }).join('') +
+    lons.map(v => { const x = project(v, 0)[0] / 100 * w; return `<path class="grat" d="M${x} 0V${h}"/><text x="${x + 8}" y="20">${deg(v)} BT</text>`; }).join('');
+
+  const totals = Object.fromEntries(Object.keys(NODES).map(code =>
+    [code, DATA.rekap_bulanan.filter(r => r.kode_simpul === code && inYear(r)).reduce((a, r) => a + pax(r), 0)]));
+  const max = Math.max(1, ...Object.values(totals));
+  // Circle area, not diameter, follows the count; the largest is 10% of the map width.
+  const nodes = DATA.dim_simpul.filter(s => NODES[s.kode_simpul]).map(s => {
+    const n = NODES[s.kode_simpul], total = totals[s.kode_simpul], [x, y] = project(s.longitude, s.latitude);
+    const count = total ? fmt.format(total) : '–';
+    return `<button type="button" class="map-node ${MAP_LABEL[s.kode_simpul] ?? ''}" data-node="${s.kode_simpul}" aria-pressed="${state.focus === s.kode_simpul}"
+      style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--d:${(10 * Math.sqrt(total / max)).toFixed(2)};--c:var(${n.color})"><span class="bubble"></span><span><span class="nm">${n.name}</span> <span class="ct">${count}</span></span></button>`;
+  }).join('');
+
+  document.getElementById('map').innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${grid}
+    ${[26, 12].map(sw => `<path class="shoal" d="${path}" stroke-width="${sw}"/>`).join('')}
+    <path class="land" d="${path}"/></svg>${nodes}`;
+  document.getElementById('map-year').textContent = state.year === 'all' ? 'seluruh periode' : state.year;
+}
+
+function setFocus(code) {
+  const previous = state.focus;
+  state.focus = code;
+  document.querySelectorAll('.map-node').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.node === code)));
+  renderTrend();
+  if (code) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('trend-card').scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  } else if (previous) {
+    document.querySelector(`.map-node[data-node="${previous}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 // The months shown in the log strip: the selected year, or every month with data when 'Semua' is selected.
@@ -1053,6 +1273,7 @@ function renderNodes() {
       <span class="right">Penumpang</span>
     </div>`;
 
+  const grand = DATA.rekap_bulanan.filter(inYear).reduce((a, r) => a + pax(r), 0);
   const rows = Object.entries(NODES).map(([code, n]) => {
     const nodeRows = DATA.rekap_bulanan.filter(r => r.kode_simpul === code);
     const have = new Set(nodeRows.map(r => r.periode));
@@ -1078,7 +1299,8 @@ function renderNodes() {
       </div>
       <div class="right">
         <div class="total num">${total ? fmt.format(total) : '–'}</div>
-        <div class="unit">penumpang</div>
+        <div class="unit">${grand ? fmt.format(Math.round(total / grand * 100)) : 0}% penumpang</div>
+        <div class="share" aria-hidden="true"><i style="width:${grand ? (total / grand * 100).toFixed(1) : 0}%"></i></div>
       </div>
     </article>`;
   }).join('');
@@ -1111,7 +1333,7 @@ function chartDefaults() {
 }
 
 const tickFont = () => ({ family: cssVar('--font-mono'), size: 11 });
-const xAxis = () => ({ grid: { display: false }, border: { color: cssVar('--line-strong') }, ticks: { font: tickFont(), maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } });
+const xAxis = () => ({ grid: { display: false }, border: { color: cssVar('--line-strong') }, ticks: { font: tickFont(), maxRotation: 0, autoSkip: true, autoSkipPadding: 12, maxTicksLimit: 8 } });
 const yAxis = (format = v => fmt.format(v), extra = {}) => ({
   beginAtZero: true, border: { display: false }, ticks: { font: tickFont(), callback: format, padding: 8 }, ...extra,
 });
@@ -1123,12 +1345,14 @@ function renderTrend() {
   const datasets = Object.entries(NODES).map(([code, n]) => {
     const byPeriod = Object.fromEntries(DATA.rekap_bulanan.filter(r => r.kode_simpul === code).map(r => [r.periode, r]));
     // Pamatata carries most passengers, so its line leads.
-    const lead = code === 'PMT';
+    const lead = state.focus ? code === state.focus : code === 'PMT';
+    const color = cssVar(n.color) + (state.focus && !lead ? '40' : '');
     return {
       label: n.name,
       data: axis.map(p => byPeriod[p] ? pax(byPeriod[p]) : null),
-      borderColor: cssVar(n.color),
-      backgroundColor: cssVar(n.color),
+      borderColor: color,
+      backgroundColor: color,
+      fill: lead ? { target: 'origin', above: cssVar(n.color) + '1f' } : false,
       borderWidth: lead ? 2.5 : 1.75,
       pointRadius: lead ? 3 : 2.5,
       pointHoverRadius: 5,
@@ -1140,6 +1364,8 @@ function renderTrend() {
       segment: { borderDash: ctx => (code === 'BTG' && axis[ctx.p1DataIndex]?.startsWith('2025') ? [5, 4] : undefined) },
     };
   });
+  document.getElementById('focus-bar').hidden = !state.focus;
+  document.getElementById('focus-text').textContent = state.focus ? `Menyorot ${NODES[state.focus].name}.` : '';
   draw('trend', {
     type: 'line',
     data: { labels: axis.map(monthLabel), datasets },
@@ -1156,7 +1382,7 @@ function renderTrend() {
 }
 
 function renderVehicles() {
-  const rows = DATA.pamatata_monthly.filter(r => state.year === 'all' || r.periode.startsWith(state.year));
+  const { rows, year, fallback } = vehicleRows();
   const sum = keys => rows.reduce((a, r) => a + keys.reduce((b, k) => b + r[k], 0), 0);
   const groups = [
     ['Sepeda motor', sum(['gol_1', 'gol_2', 'gol_3'])],
@@ -1166,21 +1392,14 @@ function renderVehicles() {
     ['Truk', sum(['gol_5_brg', 'gol_6_brg'])],
     ['Tronton, trailer, alat berat', sum(['gol_7', 'gol_8', 'gol_9'])],
   ].sort((a, b) => b[1] - a[1]);
-  const empty = groups.every(g => g[1] === 0);
-
-  document.getElementById('vehicles-box').hidden = empty;
-  document.getElementById('vehicles-empty').hidden = !empty;
-  if (empty) {
-    charts.vehicles?.destroy();
-    delete charts.vehicles;
-    return;
-  }
+  document.getElementById('vehicles-hint').textContent = `Kendaraan yang menyeberang Bira–Pamatata, ${year}.` +
+    (fallback ? ` Data kendaraan ${state.year} belum diolah.` : '');
   drawBar('vehicles', groups.map(g => g[0]), groups.map(g => g[1]), cssVar('--c-pmt'), c => ` ${fmt.format(c.parsed.x)} kendaraan`);
 }
 
 function renderOrigins() {
   const top = DATA.pelayaran_stats.top_asal.slice(0, 8);
-  drawBar('origins', top.map(t => titleCase(t.pelabuhan)), top.map(t => t.kunjungan), cssVar('--c-btg'),
+  drawBar('origins', top.map(t => titleCase(t.pelabuhan)), top.map(t => t.kunjungan), cssVar('--c-all'),
     c => ` ${fmt.format(c.parsed.x)} kedatangan`);
 }
 
@@ -1284,7 +1503,7 @@ function renderHotel() {
       tpkChange = ` · ${diff > 0.01 ? `naik ${fmt1.format(diff)} poin dari` : diff < -0.01 ? `turun ${fmt1.format(-diff)} poin dari` : 'sama dengan'} periode yang sama ${+state.hotelYear - 1} (${fmt1.format(prevTpk)}%)`;
     }
   }
-  document.getElementById('hotel-kpis').innerHTML = kpiCards([
+  document.getElementById('hotel-kpis').innerHTML = figures([
     ['Tingkat penghunian kamar', tpk == null ? '–' : `${fmt1.format(tpk)}%`, `Gabungan ${span}${tpkChange}`],
     ['Tamu', fmt.format(tamu), `${fmt.format(sum('tamu_indonesia'))} Indonesia · ${fmt.format(sum('tamu_asing'))} asing${tamu ? ` (${fmt1.format(sum('tamu_asing') / tamu * 100)}%)` : ''}`],
     ['Lama menginap', tamu ? `${avgStay('malam_tamu', 'tamu_total')} <small>malam</small>` : '–',
@@ -1412,7 +1631,34 @@ function renderHotel() {
     },
   });
 
+  renderCalendar();
   renderHotelTable();
+}
+
+// Blend two hex colors; returns the fill and whichever ink reads better on it.
+function heat(from, to, t) {
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const a = rgb(from), b = rgb(to), mix = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const lum = mix.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  return { fill: `rgb(${mix.join(' ')})`, ink: lum > 0.18 ? '#020a0d' : '#ffffff' };
+}
+
+function renderCalendar() {
+  const rows = DATA.hotel_bulanan.filter(r => r.tpk != null);
+  const byPeriod = Object.fromEntries(rows.map(r => [r.periode, r.tpk]));
+  const years = [...new Set(rows.map(r => r.periode.slice(0, 4)))].sort();
+  const peak = rows.reduce((a, r) => r.tpk > a.tpk ? r : a);
+  document.getElementById('cal-sub').textContent = `Bulan terpenuh: ${monthLabel(peak.periode)}, ${fmt1.format(peak.tpk)}% kamar terisi`;
+  const cells = y => MONTHS.map((_, i) => {
+    const p = `${y}-${String(i + 1).padStart(2, '0')}`, v = byPeriod[p];
+    if (v == null) return `<td class="none" title="${monthLabel(p)}: belum ada data"></td>`;
+    const { fill, ink } = heat('#164a5a', '#c9f4ea', v / peak.tpk);
+    return `<td class="has" style="--fill:${fill};--ink:${ink}" title="${monthLabel(p)}: ${fmt2.format(v)}%"><span class="d1">${fmt1.format(v)}</span><span class="d0">${Math.round(v)}</span></td>`;
+  }).join('');
+  document.getElementById('cal').innerHTML =
+    `<thead><tr><th scope="col"><span hidden>Tahun</span></th>${MONTHS.map(m => `<th scope="col" aria-label="${m}">${m[0]}</th>`).join('')}</tr></thead>
+    <tbody>${years.map(y => `<tr class="${y === state.hotelYear ? 'now' : ''}"><th scope="row">${y}</th>${cells(y)}</tr>`).join('')}</tbody>`;
 }
 
 function renderHotelTable() {
@@ -1454,7 +1700,7 @@ function drawBar(id, labels, values, color, label = c => ` ${fmt.format(c.parsed
         tooltip: { callbacks: { label } }
       },
       scales: {
-        x: { beginAtZero: true, border: { display: false }, ticks: { font: tickFont(), callback: v => fmt.format(v) } },
+        x: { beginAtZero: true, border: { display: false }, ticks: { font: tickFont(), callback: v => fmt.format(v), maxTicksLimit: 6 } },
         y: { grid: { display: false }, border: { color: cssVar('--line-strong') }, ticks: { color: cssVar('--text-2') } }
       },
     },
@@ -1484,9 +1730,15 @@ function renderTable() {
   }).join('') || '<tr><td colspan="6" class="empty">Tidak ada data</td></tr>';
 }
 
-fetch('data/data_transportasi.json')
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(init)
+const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+// The page still works without the map, so its failure is only logged.
+const peta = getJson('data/peta_selayar.json').catch(err => { console.error(err); return null; });
+Promise.all([getJson('data/data_transportasi.json'), peta])
+  .then(([data, map]) => {
+    PETA = map;
+    document.getElementById('map-fig').hidden = !map;
+    init(data);
+  })
   .catch(err => {
     console.error(err);
     document.querySelector('main').innerHTML = '<p class="hint">Data tidak dapat dimuat. Muat ulang halaman, atau pastikan berkas <code>data/data_transportasi.json</code> tersedia.</p>';

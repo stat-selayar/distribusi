@@ -365,6 +365,12 @@ def parse_jampea_quantity(jenis, qty):
     return jenis, parse_id_number(m.group(2))
 
 
+# Vehicle columns of the report table, in the field order of the SIMOPEL records. The report counts cars and
+# motorcycles only (no truck column); vehicles staying aboard (columns 32-33, lanjutan) are not counted.
+JAMPEA_VEHICLE_COLS = {'motor_turun': 26, 'mobil_turun': 24, 'truk_turun': None,
+                       'motor_naik': 27, 'mobil_naik': 25, 'truk_naik': None}
+
+
 def jampea_vessel_from_rows(rows, tahun, bulan, wilker='', jenis_pelayaran=''):
     """Build one ship-visit record from a vessel row plus its extra-cargo continuation rows.
 
@@ -411,6 +417,8 @@ def jampea_vessel_from_rows(rows, tahun, bulan, wilker='', jenis_pelayaran=''):
         'jenis_barang_muat': jenis('muat'),
         'hewan_turun_ekor': int(total('bongkar', 'hewan')),
         'hewan_naik_ekor': int(total('muat', 'hewan')),
+        **{field: int(sum(parse_id_number(c[col]) or 0 for c in rows)) if col is not None else ''
+           for field, col in JAMPEA_VEHICLE_COLS.items()},
         'wilker': wilker,
         'jenis_pelayaran': jenis_pelayaran,
         'muatan': muatan,
@@ -477,7 +485,8 @@ def jampea_records_from_rows(rows, tahun, bulan):
 
 # Fields compared with the report's JUMLAH TOTAL row, and the column holding each total.
 JAMPEA_TOTAL_COLS = {'barang_bongkar_ton': 17, 'hewan_turun_ekor': 19, 'barang_muat_ton': 21,
-                     'hewan_naik_ekor': 23, 'barang_lanjutan_ton': 31}
+                     'hewan_naik_ekor': 23, 'barang_lanjutan_ton': 31,
+                     **{field: col for field, col in JAMPEA_VEHICLE_COLS.items() if col is not None}}
 
 
 def jampea_total_diffs(records, rows):
@@ -894,8 +903,6 @@ def process_ship_logs():
         rec['jenis_barang_bongkar'] = "; ".join(filter(None, rec['jenis_barang_bongkar']))
         rec['jenis_barang_muat'] = "; ".join(filter(None, rec['jenis_barang_muat']))
         # Same key order for every record: the Excel export writes values by position.
-        for field in SIMOPEL_VEHICLE_COLS:
-            rec.setdefault(field, '')
         rec['wilker'] = rec.pop('wilker', '')
         rec['jenis_pelayaran'] = rec.pop('jenis_pelayaran', '')
         for m in rec.pop('muatan', []):
@@ -1244,17 +1251,21 @@ PORT_CODES = {
 }
 
 
-def simopel_vehicles_monthly(ship_records):
-    """Vehicles per month, port and type (unloaded + loaded) for the ports whose reports have vehicle columns."""
+def port_vehicles_monthly(ship_records):
+    """Vehicles per month, port and type (unloaded + loaded).
+
+    A type the port's report does not count (blank fields, e.g. trucks at Jampea) stays None.
+    """
     monthly = {}
     for r in ship_records:
         if r['motor_turun'] == '':
             continue
         item = monthly.setdefault((f"{r['tahun']}-{r['bulan']:02d}", PORT_CODES[r['pelabuhan']]),
-                                  {'motor': 0, 'mobil': 0, 'truk': 0})
+                                  {'motor': None, 'mobil': None, 'truk': None})
         for jenis in item:
-            item[jenis] += r[f'{jenis}_turun'] + r[f'{jenis}_naik']
-    return [{'periode': periode, 'kode_simpul': kode, **item, 'total': sum(item.values())}
+            if r[f'{jenis}_turun'] != '':
+                item[jenis] = (item[jenis] or 0) + r[f'{jenis}_turun'] + r[f'{jenis}_naik']
+    return [{'periode': periode, 'kode_simpul': kode, **item, 'total': sum(v or 0 for v in item.values())}
             for (periode, kode), item in sorted(monthly.items())]
 
 
@@ -1514,7 +1525,7 @@ def export_json(dim_simpul, fact_rekap, pamatata_rows, aroeppala_rows, ship_rows
         'dim_simpul': dim_simpul,
         'rekap_bulanan': fact_rekap,
         'pamatata_monthly': pamatata_monthly,
-        'kendaraan_simopel': simopel_vehicles_monthly(ship_rows),
+        'kendaraan_pelabuhan': port_vehicles_monthly(ship_rows),
         'komoditas_bulanan': [
             {'periode': k[0], 'pelabuhan': k[1], 'arah': k[2], 'kategori': k[3], 'komoditas': k[4],
              'satuan': k[5], 'jumlah': round(v, 3)}

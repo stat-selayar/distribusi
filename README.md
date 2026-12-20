@@ -26,7 +26,7 @@ Dataset disusun dengan prinsip **Tidy Data** (1 baris = 1 observasi) yang siap d
 2. **`fact_rekap_bulanan.csv`** (Tabel fakta bulanan per moda/simpul: total trip, penumpang naik/turun/transit, tonase bongkar/muat barang, total kendaraan).
 3. **`fact_pamatata_ferry_harian.csv`** (2.058 trip harian kapal ferry ASDP: penumpang dewasa/anak dan rincian kendaraan Golongan I s.d. IX).
 4. **`fact_aroeppala_penerbangan_harian.csv`** (334 hari kalender penerbangan: pesawat, penumpang datang/berangkat, bagasi, kargo, dan pos).
-5. **`fact_log_pelayaran.csv`** (4.600+ record kunjungan kapal laut: nama kapal, GT, asal/tujuan, muatan komoditas, ternak, kendaraan turun/naik per jenis untuk laporan SIMOPEL, serta `wilker` dan `jenis_pelayaran` untuk Jampea).
+5. **`fact_log_pelayaran.csv`** (4.600+ record kunjungan kapal laut: nama kapal, GT, asal/tujuan, muatan komoditas, ternak, kendaraan turun/naik per jenis (SIMOPEL: motor, mobil, truk; Jampea: motor dan mobil, truk kosong), serta `wilker` dan `jenis_pelayaran` untuk Jampea).
 6. **`fact_muatan_komoditas.csv`** (Laporan UPP Jampea, 1 baris = 1 komoditas pada 1 kunjungan kapal):
    - `arah`: `bongkar`, `muat`, atau `lanjutan` (muatan lanjutan tetap di kapal, jadi tidak dihitung ke bongkar/muat).
    - `kategori`: `barang` atau `hewan`; `satuan`: `ton_m3` atau `ekor`.

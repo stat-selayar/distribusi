@@ -11,11 +11,11 @@ import fitz
 import openpyxl
 
 from build_datasets import (RAW_DIR, VHTS_PUB_2023_GLOB, VHTS_REKAP_GLOB, VHTS_TPK_CSV, add_tpk_change, hotel_formula_diffs, hotel_record_from_row,
-                            jampea_records_from_rows, merge_hotel_records, read_vhts_pdf_2023, read_vhts_rekap,
+                            jampea_doc_rows, jampea_records_from_rows, merge_hotel_records, read_vhts_pdf_2023, read_vhts_rekap,
                             jampea_rows_from_sheet, jampea_total_diffs, normalize_komoditas, parse_id_number,
                             parse_jampea_pdf, parse_jampea_words_pdf, parse_period_from_path, read_vhts_tpk, simopel_pdf_records,
                             simopel_port_name, simopel_records_from_rows, simopel_rows_from_boxes, simopel_total_diffs,
-                            simopel_vehicles_monthly, solve_hotel_counts)
+                            port_vehicles_monthly, solve_hotel_counts)
 
 
 class ParsePeriodFromPathTest(unittest.TestCase):
@@ -148,6 +148,27 @@ class JampeaPageBreakRealFileTest(unittest.TestCase):
         self.assertEqual(sum(r['barang_bongkar_ton'] for r in recs), 1082.0)
 
 
+JAMPEA_2025_PDF = sorted(glob.glob(os.path.join(RAW_DIR, 'Jampea/2025/*.pdf')))
+OCT_2026_JAMPEA_PDF = os.path.join(RAW_DIR, 'Jampea/2026/10. OPERASIONAL OKTOBER 2026.pdf')
+
+
+@unittest.skipUnless(JAMPEA_2025_PDF and os.path.exists(OCT_2026_JAMPEA_PDF), 'raw data not available')
+class JampeaVehiclesRealFileTest(unittest.TestCase):
+    def test_vehicles_match_report_grand_total(self):
+        for path in JAMPEA_2025_PDF + [OCT_2026_JAMPEA_PDF]:
+            tahun, bulan = parse_period_from_path(path)
+            rows = jampea_doc_rows(fitz.open(path))
+            diffs = jampea_total_diffs(jampea_records_from_rows(rows, tahun, bulan), rows)
+            with self.subTest(file=os.path.basename(path)):
+                self.assertEqual([d for d in diffs if d[0].startswith(('motor', 'mobil'))], [])
+
+    def test_october_2026_motorcycles(self):
+        recs = parse_jampea_pdf(fitz.open(OCT_2026_JAMPEA_PDF), 2026, 10)
+        self.assertEqual((sum(r['motor_turun'] for r in recs), sum(r['motor_naik'] for r in recs)), (71, 106))
+        arwin = next(r for r in recs if r['nama_kapal'] == 'ARWIN SAPUTRA 03' and r['tanggal_tiba'] == '14-10-26')
+        self.assertEqual((arwin['motor_turun'], arwin['motor_naik']), (20, 6))
+
+
 def jampea_row(**cols):
     """A 35-cell report row with the given cells set, e.g. jampea_row(c0='1', c1='KAPAL')."""
     row = [''] * 35
@@ -199,6 +220,18 @@ class JampeaRecordsFromRowsTest(unittest.TestCase):
         ], 2026, 10)
         self.assertEqual([(r['penumpang_turun'], r['penumpang_naik'], r['barang_bongkar_ton']) for r in recs],
                          [(76, 175, 1.0)])
+
+    def test_vehicles_are_read_without_through_vehicles(self):
+        # Columns 24-27: cars off/on, motorcycles off/on. Columns 32-33 are vehicles staying aboard (lanjutan).
+        recs = jampea_records_from_rows([
+            jampea_row(c0='1', c1='TAKABONERATE', c24='1', c25='-', c26='6', c27='2', c32='3', c33='9'),
+            jampea_row(c16='SEMEN', c17='2', c26='2', c27='1'),
+            jampea_row(c17='2', c24='1', c25='0', c26='8', c27='3', c28='0'),
+        ], 2026, 9)
+        self.assertEqual([(r['mobil_turun'], r['mobil_naik'], r['motor_turun'], r['motor_naik']) for r in recs],
+                         [(1, 0, 8, 3)])
+        # The report has no truck column.
+        self.assertEqual((recs[0]['truk_turun'], recs[0]['truk_naik']), ('', ''))
 
     def test_quantity_with_unit_or_overflowing_type_text(self):
         # The type text can spill into the quantity cell ('PERALATAN PANCAN' + 'G 100'); units can be appended.
@@ -303,9 +336,11 @@ class SimopelVehiclesTest(unittest.TestCase):
         self.assertEqual((r['motor_turun'], r['mobil_turun'], r['truk_turun']), (10, 13, 2))
         self.assertEqual((r['motor_naik'], r['mobil_naik'], r['truk_naik']), (17, 5, 11))
 
-    def test_monthly_totals_skip_ports_without_vehicle_columns(self):
-        jampea = {'pelabuhan': 'Pelabuhan Jampea', 'tahun': 2026, 'bulan': 3, 'motor_turun': ''}
-        self.assertEqual(simopel_vehicles_monthly(self.RECS + [jampea]), [
+    def test_monthly_totals_leave_trucks_empty_where_not_reported(self):
+        jampea = {'pelabuhan': 'Pelabuhan Jampea', 'tahun': 2026, 'bulan': 3, 'motor_turun': 4, 'motor_naik': 3,
+                  'mobil_turun': 1, 'mobil_naik': 0, 'truk_turun': '', 'truk_naik': ''}
+        self.assertEqual(port_vehicles_monthly(self.RECS + [jampea]), [
+            {'periode': '2026-03', 'kode_simpul': 'JMP', 'motor': 7, 'mobil': 1, 'truk': None, 'total': 8},
             {'periode': '2026-03', 'kode_simpul': 'PMT', 'motor': 28, 'mobil': 21, 'truk': 13, 'total': 62}])
 
 
@@ -388,6 +423,12 @@ class JampeaTotalDiffsTest(unittest.TestCase):
                 jampea_row(c0='JUMLAH TOTAL', c17='81', c19='0', c21='1', c23='0', c31='10')]
         recs = jampea_records_from_rows(rows, 2025, 5)
         self.assertEqual(jampea_total_diffs(recs, rows), [('barang_bongkar_ton', 80.0, 81.0)])
+
+    def test_vehicles_are_compared(self):
+        rows = [jampea_row(c0='1', c1='KAPALA', c26='6', c27='2'),
+                jampea_row(c0='JUMLAH TOTAL', c26='5', c27='2')]
+        recs = jampea_records_from_rows(rows, 2026, 9)
+        self.assertEqual(jampea_total_diffs(recs, rows), [('motor_turun', 6, 5.0)])
 
     def test_no_grand_total_row(self):
         self.assertIsNone(jampea_total_diffs([], [jampea_row(c0='1', c1='KAPALA')]))

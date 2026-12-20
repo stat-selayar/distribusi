@@ -917,7 +917,8 @@ footer a { color: inherit; }
         <li><strong>Barang (tonase)</strong> hanya ditampilkan untuk Jampea, karena angka per kapalnya sudah dicocokkan dengan baris JUMLAH TOTAL tiap laporan. Tonase simpul lain belum lolos pengecekan (banyak bulan bernilai 0 atau melonjak tidak wajar), tetapi datanya tetap ada di file unduhan.</li>
         <li><strong>Barang Jampea</strong>: laporan mencampur ton dan m³ dalam satu kolom, jadi totalnya perkiraan kasar berat/volume. Maret dan April 2026 belum ada (laporan terpotong dan hasil pindaian). Untuk Juni, September, dan Oktober 2026, JUMLAH TOTAL laporan berbeda dari jumlah baris per kapalnya; yang dipakai jumlah per kapal. Dua muatan MITRA SINDO 20 di November 2025 tertulis dalam kg dan sudah dibagi 1.000.</li>
         <li><strong>Benteng 2025</strong> berasal dari rekap ringkasan, bukan log per kapal. Jumlah kedatangannya tidak tersedia (tampil &ldquo;–&rdquo; dan tidak dijumlahkan), dan angka Januari 2025 (penumpang naik 18.947, sekitar 10× bulan lain) masih perlu dicek ke laporan asli.</li>
-        <li><strong>Pamatata</strong>: 2025 dari log harian ferry (lengkap dengan kendaraan); 2026 dari laporan SIMOPEL, yang data kendaraannya belum diolah. Perbandingan antartahun sebaiknya hati-hati.</li>
+        <li><strong>Pamatata</strong>: 2025 dari log harian ferry; 2026 dari laporan SIMOPEL. Perbandingan antartahun sebaiknya hati-hati.</li>
+        <li><strong>Kendaraan</strong> = turun + naik. Kendaraan ferry dan grafiknya hanya untuk Pamatata; tabel per bulan juga memuat Benteng dan Pattumbukang mulai Maret 2026. Log ferry 2025 memakai golongan tarif, sedangkan SIMOPEL 2026 hanya motor, mobil, dan truk. Kolom &ldquo;UN&rdquo; di SIMOPEL tidak dihitung karena nilainya bukan jumlah kendaraan. Di Pattumbukang September 2026, 51 truk dalam satu pelayaran kemungkinan salah kolom di laporan. Kendaraan di laporan Jampea belum diolah.</li>
         <li><strong>Bulan kosong</strong> berarti laporan belum ada atau belum terbaca, bukan berarti tidak ada aktivitas. Pengecualian: Pattumbukang Oktober 2026, laporannya ada dan isinya nihil.</li>
       </ul>
       </section>
@@ -1181,21 +1182,36 @@ function figures(items) {
     `<div class="fig${i ? '' : ' lead-fig'}"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join('');
 }
 
-// Vehicle counts for the selected year or, when its reports carry none, for the latest year that has them.
+// Pamatata vehicles per month: the 2025 ferry log has twelve tariff classes, the SIMOPEL reports after it only three types.
+function vehicleMonths() {
+  const sum = (r, keys) => keys.reduce((a, k) => a + r[k], 0);
+  const ferry = DATA.pamatata_monthly.filter(r => r.total_kend > 0).map(r => ({
+    periode: r.periode, total: r.total_kend, classes: r,
+    motor: sum(r, ['gol_1', 'gol_2', 'gol_3']),
+    mobil: sum(r, ['gol_4_pnp', 'gol_4_brg']),
+    truk: sum(r, ['gol_5_pnp', 'gol_5_brg', 'gol_6_pnp', 'gol_6_brg', 'gol_7', 'gol_8', 'gol_9']),
+  }));
+  return ferry.concat(DATA.kendaraan_simopel.filter(r => r.kode_simpul === 'PMT'))
+    .sort((a, b) => a.periode.localeCompare(b.periode));
+}
+
+// Vehicle counts for the selected year or, when it has none yet, for the latest year that has them.
 function vehicleRows() {
-  const all = DATA.pamatata_monthly.filter(r => r.total_kend > 0);
+  const all = vehicleMonths();
   const years = [...new Set(all.map(r => r.periode.slice(0, 4)))].sort();
   if (state.year === 'all') return { rows: all, year: years.length > 1 ? `${years[0]}–${latestYear(years)}` : years[0], fallback: false };
   const year = years.includes(state.year) ? state.year : latestYear(years);
   return { rows: all.filter(r => r.periode.startsWith(year)), year, fallback: year !== state.year };
 }
 
+const vehicleSpan = rows => `${monthLabel(rows[0].periode)} – ${monthLabel(rows[rows.length - 1].periode)}`;
+
 function renderKpis() {
   const rows = DATA.rekap_bulanan.filter(inYear);
   const penumpang = rows.reduce((a, r) => a + pax(r), 0);
   const kedatangan = rows.filter(r => !isSummary(r)).reduce((a, r) => a + r.kunjungan_datang, 0);
   const vehicles = vehicleRows();
-  const kendaraan = vehicles.rows.reduce((a, r) => a + r.total_kend, 0);
+  const kendaraan = vehicles.rows.reduce((a, r) => a + r.total, 0);
   const periods = rows.map(r => r.periode).sort();
   const span = periods.length ? `, ${monthLabel(periods[0])} – ${monthLabel(periods[periods.length - 1])}` : '';
 
@@ -1203,7 +1219,7 @@ function renderKpis() {
     ['Penumpang', fmt.format(penumpang), `Naik + turun di lima simpul${span}`],
     ['Kedatangan', fmt.format(kedatangan), 'Kapal, ferry, dan pesawat yang tiba'],
     [`Kendaraan ferry ${vehicles.year}`, kendaraan ? fmt.format(kendaraan) : '–',
-      vehicles.fallback ? `Lewat Pamatata; data ${state.year} belum diolah` : 'Menyeberang lewat Pamatata'],
+      `Lewat Pamatata, ${vehicleSpan(vehicles.rows)}` + (vehicles.fallback ? `; ${state.year} belum ada data` : '')],
   ]);
 }
 
@@ -1382,18 +1398,26 @@ function renderTrend() {
 }
 
 function renderVehicles() {
-  const { rows, year, fallback } = vehicleRows();
-  const sum = keys => rows.reduce((a, r) => a + keys.reduce((b, k) => b + r[k], 0), 0);
-  const groups = [
+  const { rows, fallback } = vehicleRows();
+  const detailed = rows.every(r => r.classes);
+  const sum = keys => rows.reduce((a, r) => a + keys.reduce((b, k) => b + (detailed ? r.classes : r)[k], 0), 0);
+  const groups = (detailed ? [
     ['Sepeda motor', sum(['gol_1', 'gol_2', 'gol_3'])],
     ['Mobil penumpang', sum(['gol_4_pnp'])],
     ['Pickup / mobil barang', sum(['gol_4_brg'])],
     ['Bus', sum(['gol_5_pnp', 'gol_6_pnp'])],
     ['Truk', sum(['gol_5_brg', 'gol_6_brg'])],
     ['Tronton, trailer, alat berat', sum(['gol_7', 'gol_8', 'gol_9'])],
-  ].sort((a, b) => b[1] - a[1]);
-  document.getElementById('vehicles-hint').textContent = `Kendaraan yang menyeberang Bira–Pamatata, ${year}.` +
-    (fallback ? ` Data kendaraan ${state.year} belum diolah.` : '');
+  ] : [
+    ['Sepeda motor', sum(['motor'])],
+    ['Mobil', sum(['mobil'])],
+    ['Truk', sum(['truk'])],
+  ]).sort((a, b) => b[1] - a[1]);
+  const mixed = !detailed && rows.some(r => r.classes);
+  document.getElementById('vehicles-hint').textContent = `Kendaraan yang menyeberang Bira–Pamatata, ${vehicleSpan(rows)}.` +
+    (detailed ? '' : ' Laporan 2026 hanya membagi tiga jenis') +
+    (detailed ? '' : mixed ? '; golongan 2025 digabung: mobil termasuk pickup, truk termasuk bus dan alat berat.' : '.') +
+    (fallback ? ` ${state.year} belum ada data.` : '');
   drawBar('vehicles', groups.map(g => g[0]), groups.map(g => g[1]), cssVar('--c-pmt'), c => ` ${fmt.format(c.parsed.x)} kendaraan`);
 }
 

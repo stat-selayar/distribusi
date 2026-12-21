@@ -828,8 +828,107 @@ def simopel_total_diffs(records, totals):
     return diffs
 
 
+# Scanned reports have no text layer; they are transcribed by hand into CSV files here (see its README.md).
+TRANSKRIPSI_DIR = os.path.join(BASE_DIR, 'data_transkripsi')
+TRANSKRIPSI_PORTS = {'benteng': 'Pelabuhan Benteng', 'pamatata': 'Pelabuhan Pamatata',
+                     'pattumbukang': 'Pelabuhan Pattumbukang', 'jampea': 'Pelabuhan Jampea'}
+# Record field -> transcription column, for the fields compared with the report's JUMLAH row.
+TRANSKRIPSI_TOTAL_COLS = {'gt': 'gt', 'barang_bongkar_ton': 'bongkar', 'penumpang_turun': 'penumpang_turun',
+                          'hewan_turun_ekor': 'hewan_turun', 'motor_turun': 'motor_turun', 'mobil_turun': 'mobil_turun',
+                          'truk_turun': 'truk_turun', 'barang_muat_ton': 'muat', 'penumpang_naik': 'penumpang_naik',
+                          'hewan_naik_ekor': 'hewan_naik', 'motor_naik': 'motor_naik', 'mobil_naik': 'mobil_naik',
+                          'truk_naik': 'truk_naik', 'kendaraan_tanpa_jenis_turun': 'kendaraan_turun',
+                          'kendaraan_tanpa_jenis_naik': 'kendaraan_naik'}
+
+
+def parse_transcribed_cargo(text):
+    """[(type, quantity)] from a transcription cargo cell written as 'B.CAMP=3;LPG=2'."""
+    return [(jenis.strip(), float(qty)) for jenis, qty in (item.split('=') for item in text.split(';') if item)]
+
+
+def transcribed_simopel_records(rows, pelabuhan, tahun, bulan):
+    """(records, diffs) from the rows of one transcribed SIMOPEL table, its JUMLAH row last.
+
+    diffs lists (field, parsed, report) where the summed records differ from the JUMLAH row by more than 0.5.
+    A report that counts vehicles without their type (Pattumbukang, January 2026) leaves the typed fields blank,
+    as Jampea does for trucks, and keeps the counts in kendaraan_tanpa_jenis_*.
+    """
+    total = rows[-1]
+    untyped = bool(total['kendaraan_turun'] or total['kendaraan_naik'])
+
+    def count(r, col):
+        return int(r[col]) if r[col] else 0
+
+    records = []
+    for r in rows[:-1]:
+        bongkar, muat = parse_transcribed_cargo(r['bongkar']), parse_transcribed_cargo(r['muat'])
+        records.append({
+            'pelabuhan': pelabuhan,
+            'tahun': tahun,
+            'bulan': bulan,
+            'tanggal_tiba': r['tiba'].split(' ')[0],
+            'tanggal_berangkat': r['berangkat'].split(' ')[0],
+            'nama_kapal': r['nama_kapal'],
+            'tipe_kapal': r['jenis_kapal'],
+            'bendera': r['bendera'] or 'ID',
+            'gt': float(r['gt'] or 0),
+            'loa': float(r['loa'] or 0),
+            'pelabuhan_asal': r['pelabuhan_asal'],
+            'pelabuhan_tujuan': r['pelabuhan_tujuan'],
+            'penumpang_turun': count(r, 'penumpang_turun'),
+            'penumpang_naik': count(r, 'penumpang_naik'),
+            'barang_bongkar_ton': sum(q for _, q in bongkar),
+            'barang_muat_ton': sum(q for _, q in muat),
+            'jenis_barang_bongkar': [j for j, _ in bongkar],
+            'jenis_barang_muat': [j for j, _ in muat],
+            'hewan_turun_ekor': count(r, 'hewan_turun'),
+            'hewan_naik_ekor': count(r, 'hewan_naik'),
+            **{field: '' if untyped else count(r, field) for field in SIMOPEL_VEHICLE_COLS},
+            'kendaraan_tanpa_jenis_turun': count(r, 'kendaraan_turun'),
+            'kendaraan_tanpa_jenis_naik': count(r, 'kendaraan_naik'),
+        })
+
+    diffs = []
+    for field, col in TRANSKRIPSI_TOTAL_COLS.items():
+        if not total[col]:
+            continue
+        parsed = sum(rec[field] or 0 for rec in records)
+        if abs(parsed - float(total[col])) > 0.5:
+            diffs.append((field, round(parsed, 3), float(total[col])))
+    return records, diffs
+
+
+def read_transcriptions(directory):
+    """(file name, records, diffs) for every transcription in `directory`.
+
+    simopel_YYYY_MM_<port>.csv holds one SIMOPEL table with a header row; jampea_YYYY_MM.csv holds the 35
+    columns of a Jampea report, read like the digital ones and checked against its JUMLAH TOTAL row.
+    """
+    out = []
+    for path in sorted(glob.glob(os.path.join(directory, '*.csv'))):
+        name = os.path.basename(path)
+        m = re.fullmatch(r'(simopel|jampea)_(\d{4})_(\d\d)(?:_([a-z]+))?\.csv', name)
+        if not m:
+            print(f"Warning: nama file transkripsi tidak dikenal, dilewati: {name}")
+            continue
+        jenis, tahun, bulan, port = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+        with open(path, newline='', encoding='utf-8') as f:
+            if jenis == 'simopel':
+                records, diffs = transcribed_simopel_records(list(csv.DictReader(f)), TRANSKRIPSI_PORTS[port],
+                                                             tahun, bulan)
+            else:
+                rows = list(csv.reader(f))
+                records = jampea_records_from_rows(rows, tahun, bulan)
+                diffs = jampea_total_diffs(records, rows)
+        out.append((name, records, diffs))
+    return out
+
+
 def process_ship_logs():
     records = []
+    transcriptions = read_transcriptions(TRANSKRIPSI_DIR)
+    transcribed = {(r['pelabuhan'], r['tahun'], r['bulan']): name
+                   for name, recs, _ in transcriptions for r in recs}
 
     # A. Dari Kompilasi Excel 2026 (Benteng, Pamatata, Pattumbukan - Mar s.d. Sep)
     files_2026 = sorted(glob.glob(os.path.join(RAW_DIR, 'Benteng/2026/*.xlsx')))
@@ -854,8 +953,12 @@ def process_ship_logs():
             print(f"Warning parsing {fname}: {e}")
             continue
         if not totals:
-            print(f"Warning: tidak ada data terbaca dari {fname} "
-                  f"(kemungkinan hasil pindaian gambar; butuh versi Excel)")
+            if ('Pelabuhan Benteng', tahun, bulan) in transcribed:
+                print(f"[i] {fname} hasil pindaian; dipakai "
+                      f"data_transkripsi/{transcribed['Pelabuhan Benteng', tahun, bulan]}")
+            else:
+                print(f"Warning: tidak ada data terbaca dari {fname} "
+                      f"(kemungkinan hasil pindaian gambar; butuh versi Excel atau transkripsi)")
             continue
         for pelabuhan, field, parsed, report in simopel_total_diffs(simopel_records, totals):
             print(f"Warning: {fname} {pelabuhan} {field} terbaca {parsed:g}, jumlah laporan {report:g}")
@@ -882,8 +985,12 @@ def process_ship_logs():
             print(f"Warning parsing {fname}: {e}")
             continue
         if not jampea_records:
-            print(f"Warning: tidak ada data terbaca dari {fname} "
-                  f"(kemungkinan hasil pindaian gambar; butuh versi Excel)")
+            if ('Pelabuhan Jampea', tahun, bulan) in transcribed:
+                print(f"[i] {fname} hasil pindaian; dipakai "
+                      f"data_transkripsi/{transcribed['Pelabuhan Jampea', tahun, bulan]}")
+            else:
+                print(f"Warning: tidak ada data terbaca dari {fname} "
+                      f"(kemungkinan hasil pindaian gambar; butuh versi Excel atau transkripsi)")
             continue
         diffs = jampea_total_diffs(jampea_records, rows)
         if diffs is None:
@@ -897,6 +1004,20 @@ def process_ship_logs():
                     print(f"Warning: {fname} {rec['nama_kapal']} {m['komoditas_asli']}: {m['catatan']}")
         records.extend(jampea_records)
 
+    # C. Transkripsi laporan hasil pindaian; laporan digital untuk bulan dan pelabuhan yang sama lebih diutamakan
+    read_periods = {(r['pelabuhan'], r['tahun'], r['bulan']) for r in records}
+    for name, recs, diffs in transcriptions:
+        periods = {(r['pelabuhan'], r['tahun'], r['bulan']) for r in recs}
+        if periods & read_periods:
+            print(f"Warning: data_transkripsi/{name} dilewati; laporan digitalnya sudah terbaca")
+            continue
+        if diffs is None:
+            print(f"Warning: data_transkripsi/{name} tidak punya baris jumlah, dilewati")
+            continue
+        for field, parsed, report in diffs:
+            print(f"Warning: data_transkripsi/{name} {field} terbaca {parsed:g}, jumlah laporan {report:g}")
+        records.extend(recs)
+
     # Format list jenis barang jadi string; muatan per komoditas dipisah ke tabelnya sendiri
     komoditas_rows = []
     for rec in records:
@@ -905,6 +1026,8 @@ def process_ship_logs():
         # Same key order for every record: the Excel export writes values by position.
         rec['wilker'] = rec.pop('wilker', '')
         rec['jenis_pelayaran'] = rec.pop('jenis_pelayaran', '')
+        rec['kendaraan_tanpa_jenis_turun'] = rec.pop('kendaraan_tanpa_jenis_turun', 0)
+        rec['kendaraan_tanpa_jenis_naik'] = rec.pop('kendaraan_tanpa_jenis_naik', 0)
         for m in rec.pop('muatan', []):
             komoditas_rows.append({
                 'pelabuhan': rec['pelabuhan'],
@@ -1345,7 +1468,8 @@ def build_fact_rekap(pamatata_records, aroeppala_records, ship_records):
         item['hewan_bongkar_ekor'] += r['hewan_turun_ekor']
         item['hewan_muat_ekor'] += r['hewan_naik_ekor']
         for arah in ('turun', 'naik'):
-            item[f'kendaraan_{arah}'] += sum(r[f'{jenis}_{arah}'] or 0 for jenis in ('motor', 'mobil', 'truk'))
+            item[f'kendaraan_{arah}'] += (sum(r[f'{jenis}_{arah}'] or 0 for jenis in ('motor', 'mobil', 'truk'))
+                                          + r.get(f'kendaraan_tanpa_jenis_{arah}', 0))
 
     # 4. Rekap Bulanan Benteng 2025 (dari ringkasan resmi OCR)
     benteng_2025_totals = {

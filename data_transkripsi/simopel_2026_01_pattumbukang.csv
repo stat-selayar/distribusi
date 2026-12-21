@@ -1,0 +1,9 @@
+no,jenis_kapal,nama_kapal,bendera,gt,loa,tiba,pelabuhan_asal,berangkat,pelabuhan_tujuan,bongkar,penumpang_turun,hewan_turun,motor_turun,mobil_turun,truk_turun,muat,penumpang_naik,hewan_naik,motor_naik,mobil_naik,truk_naik,kendaraan_turun,kendaraan_naik
+1,KMP,TAKABONERATE,RI,842,,2026-01-05 06:00,BIRA,2026-01-05 08:00,KAYUADI,,92,,,,,,268,,,,,,
+2,KMP,TAKABONERATE,RI,842,,2026-01-07 15:00,KAYUADI,2026-01-07 15:15,BIRA,,12,,,,,,22,,,,,8,15
+3,KMP,TAKABONERATE,RI,842,,2026-01-09 06:30,BIRA,2026-01-09 08:00,KAYUADI,,91,,,,,,268,,,,,,
+4,KMP,TAKABONERATE,RI,842,,2026-01-11 15:30,KAYUADI,2026-01-11 18:30,BIRA,,56,,,,,,56,,,,,,
+5,KMP,TAKABONERATE,RI,842,,2026-01-26 08:00,BIRA,2026-01-26 09:30,KAYUADI,,92,,,,,,268,,,,,,44
+6,KMP,TAKABONERATE,RI,842,,2026-01-28 17:40,KAYUADI,2026-01-28 19:00,BIRA,,38,,,,,,7,,,,,10,4
+7,KMP,TAKABONERATE,RI,842,,2026-01-30 08:00,BIRA,2026-01-30 11:40,KAYUADI,,19,,,,,,64,,,,,,
+JUMLAH,,,,5894,,,,,,0,400,0,,,,0,953,0,,,,18,63

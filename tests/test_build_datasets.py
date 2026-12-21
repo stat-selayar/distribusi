@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 import datetime
 import glob
+import tempfile
+from unittest import mock
 
 import fitz
 import openpyxl
@@ -15,7 +17,8 @@ from build_datasets import (RAW_DIR, VHTS_PUB_2023_GLOB, VHTS_REKAP_GLOB, VHTS_T
                             jampea_rows_from_sheet, jampea_total_diffs, normalize_komoditas, parse_id_number,
                             parse_jampea_pdf, parse_jampea_words_pdf, parse_period_from_path, read_vhts_tpk, simopel_pdf_records,
                             simopel_port_name, simopel_records_from_rows, simopel_rows_from_boxes, simopel_total_diffs,
-                            port_vehicles_monthly, solve_hotel_counts)
+                            port_vehicles_monthly, solve_hotel_counts, build_fact_rekap, parse_transcribed_cargo,
+                            transcribed_simopel_records, read_transcriptions, TRANSKRIPSI_DIR)
 
 
 class ParsePeriodFromPathTest(unittest.TestCase):
@@ -432,6 +435,109 @@ class JampeaTotalDiffsTest(unittest.TestCase):
 
     def test_no_grand_total_row(self):
         self.assertIsNone(jampea_total_diffs([], [jampea_row(c0='1', c1='KAPALA')]))
+
+
+def transcribed_row(**cols):
+    """A transcription CSV row (all columns blank) with the given cells set."""
+    fields = ['no', 'jenis_kapal', 'nama_kapal', 'bendera', 'gt', 'loa', 'tiba', 'pelabuhan_asal', 'berangkat',
+              'pelabuhan_tujuan', 'bongkar', 'penumpang_turun', 'hewan_turun', 'motor_turun', 'mobil_turun',
+              'truk_turun', 'muat', 'penumpang_naik', 'hewan_naik', 'motor_naik', 'mobil_naik', 'truk_naik',
+              'kendaraan_turun', 'kendaraan_naik']
+    row = dict.fromkeys(fields, '')
+    row.update({k: str(v) for k, v in cols.items()})
+    return row
+
+
+class TranscribedCargoTest(unittest.TestCase):
+    def test_type_quantity_pairs(self):
+        self.assertEqual(parse_transcribed_cargo('B.CAMP=3;LPG=2.5'), [('B.CAMP', 3.0), ('LPG', 2.5)])
+
+    def test_blank_cell(self):
+        self.assertEqual(parse_transcribed_cargo(''), [])
+
+
+class TranscribedSimopelTest(unittest.TestCase):
+    ROWS = [
+        transcribed_row(no=1, jenis_kapal='RO-RO FERRY', nama_kapal='DHARMA KARTIKA III', bendera='ID', gt=2624,
+                        loa=71.82, tiba='2026-02-02 07:30', pelabuhan_asal='BAU-BAU', berangkat='2026-02-02 12:15',
+                        pelabuhan_tujuan='MAKASSAR', bongkar='SEMEN=20;BBM=5', penumpang_turun=2, hewan_turun=3,
+                        motor_turun=1, muat='KOPRA=4', penumpang_naik=21, motor_naik=2, mobil_naik=3, truk_naik=5),
+        transcribed_row(no=2, nama_kapal='NEW SELSABIEL', gt=36, tiba='2026-02-01 09:00',
+                        berangkat='2026-02-02 09:00', penumpang_turun=7),
+        transcribed_row(no='JUMLAH', gt=2660, bongkar=25, penumpang_turun=10, hewan_turun=3, motor_turun=1,
+                        mobil_turun=0, truk_turun=0, muat=4, penumpang_naik=21, motor_naik=2, mobil_naik=3, truk_naik=5),
+    ]
+
+    def test_vessel_fields(self):
+        recs, _ = transcribed_simopel_records(self.ROWS, 'Pelabuhan Benteng', 2026, 2)
+        self.assertEqual(len(recs), 2)
+        r = recs[0]
+        self.assertEqual((r['nama_kapal'], r['tipe_kapal'], r['gt'], r['loa']), ('DHARMA KARTIKA III', 'RO-RO FERRY', 2624.0, 71.82))
+        self.assertEqual((r['tanggal_tiba'], r['tanggal_berangkat']), ('2026-02-02', '2026-02-02'))
+        self.assertEqual((r['barang_bongkar_ton'], r['jenis_barang_bongkar']), (25.0, ['SEMEN', 'BBM']))
+        self.assertEqual((r['barang_muat_ton'], r['jenis_barang_muat']), (4.0, ['KOPRA']))
+        self.assertEqual((r['penumpang_turun'], r['penumpang_naik'], r['hewan_turun_ekor']), (2, 21, 3))
+        self.assertEqual((r['motor_turun'], r['mobil_turun'], r['truk_naik']), (1, 0, 5))
+        self.assertEqual(recs[1]['bendera'], 'ID')
+
+    def test_totals_compared_with_report_row(self):
+        _, diffs = transcribed_simopel_records(self.ROWS, 'Pelabuhan Benteng', 2026, 2)
+        self.assertEqual(diffs, [('penumpang_turun', 9, 10.0)])
+
+    def test_untyped_vehicle_counts(self):
+        # The January 2026 Pattumbukang report counts vehicles without splitting them by type.
+        rows = [transcribed_row(no=1, nama_kapal='TAKABONERATE', gt=842, kendaraan_turun=8, kendaraan_naik=15),
+                transcribed_row(no='JUMLAH', gt=842, kendaraan_turun=8, kendaraan_naik=15)]
+        recs, diffs = transcribed_simopel_records(rows, 'Pelabuhan Pattumbukang', 2026, 1)
+        self.assertEqual(diffs, [])
+        r = recs[0]
+        self.assertEqual((r['motor_turun'], r['mobil_naik'], r['truk_naik']), ('', '', ''))
+        self.assertEqual((r['kendaraan_tanpa_jenis_turun'], r['kendaraan_tanpa_jenis_naik']), (8, 15))
+        self.assertEqual(port_vehicles_monthly(recs), [])
+
+
+class FactRekapUntypedVehiclesTest(unittest.TestCase):
+    def test_untyped_vehicles_counted_in_monthly_totals(self):
+        rec = {'pelabuhan': 'Pelabuhan Pattumbukang', 'tahun': 2026, 'bulan': 1, 'penumpang_turun': 0,
+               'penumpang_naik': 0, 'barang_bongkar_ton': 0.0, 'barang_muat_ton': 0.0, 'hewan_turun_ekor': 0,
+               'hewan_naik_ekor': 0, 'motor_turun': '', 'mobil_turun': '', 'truk_turun': '', 'motor_naik': '',
+               'mobil_naik': '', 'truk_naik': '', 'kendaraan_tanpa_jenis_turun': 8, 'kendaraan_tanpa_jenis_naik': 15}
+        # build_fact_rekap also writes its CSV; keep the real output folder untouched.
+        with tempfile.TemporaryDirectory() as tmp, mock.patch('build_datasets.OUT_DIR', tmp):
+            row = [r for r in build_fact_rekap([], [], [rec]) if r['kode_simpul'] == 'PTB'][0]
+        self.assertEqual((row['kendaraan_turun'], row['kendaraan_naik']), (8, 15))
+
+
+class TranscriptionFilesTest(unittest.TestCase):
+    """The committed transcriptions of scanned reports against the totals printed in those reports."""
+    # Differences left in on purpose: each is in the report itself (see data_transkripsi/README.md).
+    KNOWN_DIFFS = {
+        'simopel_2026_01_benteng.csv': [],
+        'simopel_2026_01_pattumbukang.csv': [],
+        'simopel_2026_02_benteng.csv': [('penumpang_naik', 915, 902.0)],
+        'simopel_2026_02_pamatata.csv': [('penumpang_turun', 5779, 5774.0), ('penumpang_naik', 6222, 6219.0)],
+        'simopel_2026_02_pattumbukang.csv': [],
+        'jampea_2026_04.csv': [('barang_lanjutan_ton', 1595.0, 1594.0), ('motor_turun', 320, 303.0),
+                               ('mobil_turun', 57, 52.0), ('motor_naik', 250, 230.0), ('mobil_naik', 57, 43.0)],
+    }
+    COUNTS = {'simopel_2026_01_benteng.csv': 73, 'simopel_2026_01_pattumbukang.csv': 7,
+              'simopel_2026_02_benteng.csv': 67, 'simopel_2026_02_pamatata.csv': 89,
+              'simopel_2026_02_pattumbukang.csv': 12, 'jampea_2026_04.csv': 147}
+
+    def test_every_file_matches_its_report_totals(self):
+        found = {name: (recs, diffs) for name, recs, diffs in read_transcriptions(TRANSKRIPSI_DIR)}
+        self.assertEqual(sorted(found), sorted(self.KNOWN_DIFFS))
+        for name, (recs, diffs) in found.items():
+            with self.subTest(file=name):
+                self.assertEqual(diffs, self.KNOWN_DIFFS[name])
+                self.assertEqual(len(recs), self.COUNTS[name])
+
+    def test_period_and_port_from_file_name(self):
+        found = {name: recs for name, recs, _ in read_transcriptions(TRANSKRIPSI_DIR)}
+        self.assertEqual({(r['pelabuhan'], r['tahun'], r['bulan']) for r in found['simopel_2026_02_pamatata.csv']},
+                         {('Pelabuhan Pamatata', 2026, 2)})
+        self.assertEqual({(r['pelabuhan'], r['tahun'], r['bulan']) for r in found['jampea_2026_04.csv']},
+                         {('Pelabuhan Jampea', 2026, 4)})
 
 if __name__ == '__main__':
     unittest.main()
